@@ -50,10 +50,9 @@ function PlayerDialog({ player, onClose }: { player: RosterPlayer | null; onClos
           {image ? <img src={image} alt={ranking.player_name} className="max-h-[42dvh] w-full object-contain sm:max-h-[75dvh]" /> : <span className="p-16 text-7xl font-bold text-primary">{getInitials(ranking.player_name)}</span>}
         </div>
         <div className="p-5 sm:pb-8 sm:pt-16">
-          <p className="cs-eyebrow mb-3">2026 · YUQIUREN</p>
           <DialogTitle className="break-words text-2xl font-bold leading-tight">{ranking.player_name}</DialogTitle>
-          <DialogDescription className="mt-3 text-sm">{isZh ? '本赛季的出场与成绩' : 'Appearances and results this season'}</DialogDescription>
-          <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5">{stats.map(([label, value]) => <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1 text-2xl font-bold tabular-nums text-primary">{value}</dd></div>)}</dl>
+          <DialogDescription className="sr-only">{isZh ? '本赛季的出场与成绩' : 'Appearances and results this season'}</DialogDescription>
+          <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5">{stats.map(([label, value]) => <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1 text-2xl font-bold tabular-nums text-primary">{value}</dd></div>)}</dl>
         </div>
       </DialogContent>
     </Dialog>
