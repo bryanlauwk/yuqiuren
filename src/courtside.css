@@ -89,7 +89,6 @@
 .cs-hero-quote:lang(zh) { font-family: 'Zhi Mang Xing', 'KaiTi', cursive; font-weight: 400; }
 .cs-hero-quote span { display: block; }
 .cs-hero-quote span:last-child { margin-top: 0.2rem; margin-left: 1.5rem; }
-.cs-hero-signature { margin-top: 1.25rem; font-size: 0.75rem; line-height: 1.5; letter-spacing: 0.12em; color: #b8c9dc; }
 @media (min-width: 768px) and (max-width: 1023px) {
   .cs-hero-heading { max-width: 29rem; }
   .cs-hero-content { padding: 1.5rem; gap: 1rem; }
@@ -100,7 +99,6 @@
   .cs-hero-heading .cs-title { font-size: clamp(1.5rem, 5.3vw, 2rem); }
   .cs-hero-note { justify-self: start; text-align: left; padding: 0 0 0.25rem; }
   .cs-hero-quote { font-size: 1.5rem; }
-  .cs-hero-signature { display: none; }
   .cs-hero::before { background: linear-gradient(90deg, #0d1b2aed, #0d1b2ab3 38%, #0d1b2a1a 75%), linear-gradient(0deg, #0d1b2a80, transparent 45%); }
 }
 .cs-standings { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }

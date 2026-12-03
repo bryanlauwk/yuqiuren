@@ -167,7 +167,6 @@
 
 }
 
-
 @layer base {
   * {
     @apply border-border;
@@ -181,13 +180,6 @@
     scroll-behavior: smooth;
   }
 
-  .font-condensed {
-    font-family: 'Anton', system-ui, sans-serif;
-    font-weight: 400;
-    letter-spacing: 0.005em;
-    text-transform: uppercase;
-  }
-
   .font-display {
     font-family: 'Anton', 'Plus Jakarta Sans', system-ui, sans-serif;
     font-weight: 400;
@@ -197,59 +189,6 @@
 }
 
 @layer utilities {
-  /* Pro-league banner band */
-  .brand-band {
-    background-image: linear-gradient(
-      152deg,
-      hsl(var(--band-from)) 0%,
-      hsl(var(--band-via)) 58%,
-      hsl(var(--band-to)) 100%
-    );
-    color: hsl(var(--band-foreground));
-  }
-
-  .band-fg {
-    color: hsl(var(--band-foreground));
-  }
-
-  .brand-surface {
-    background-color: hsl(var(--band-surface));
-    color: hsl(var(--band-foreground));
-  }
-
-  .brand-photo-overlay {
-    background-image: linear-gradient(
-      to top,
-      hsl(var(--band-surface) / 0.94) 0%,
-      hsl(var(--band-surface) / 0.22) 52%,
-      transparent 100%
-    );
-  }
-
-  /* Ultra-faint court grid page texture */
-  .court-texture {
-    background-image:
-      linear-gradient(to right, hsl(var(--foreground) / 0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(var(--foreground) / 0.035) 1px, transparent 1px);
-    background-size: 72px 72px;
-  }
-
-  .no-scrollbar {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Hard offset shadows — neo-brutalist */
-  .card-shadow {
-    box-shadow: var(--shadow-card);
-  }
-
-  .card-shadow-elevated {
-    box-shadow: var(--shadow-elevated);
-  }
 
   /* Pop button — lime fill, hard shadow, translates on hover */
   .btn-pop {
@@ -271,37 +210,6 @@
     box-shadow: 1px 1px 0 0 hsl(var(--foreground));
   }
 
-  /* Rank badge — #1 red, #2/#3 blue */
-  .rank-badge-gold {
-    background: hsl(var(--accent));
-    color: hsl(var(--accent-foreground));
-    border: 2px solid hsl(var(--foreground));
-    border-radius: 4px;
-  }
-  .rank-badge-silver,
-  .rank-badge-bronze {
-    background: hsl(var(--primary));
-    color: hsl(var(--primary-foreground));
-    border: 2px solid hsl(var(--foreground));
-    border-radius: 4px;
-  }
-
-  .rank-badge-default {
-    background: hsl(var(--muted));
-    color: hsl(var(--foreground));
-    border: 2px solid hsl(var(--foreground));
-    border-radius: 4px;
-  }
-
-  /* Top-3 row left bar — #1 red, #2/#3 blue */
-  .rank-row-gold {
-    border-left: 6px solid hsl(var(--accent));
-  }
-  .rank-row-silver,
-  .rank-row-bronze {
-    border-left: 6px solid hsl(var(--primary));
-  }
-
   /* Highlight slab (used behind hero text) — now blue */
   .lime-slab {
     background: hsl(var(--primary));
@@ -319,59 +227,8 @@
     -webkit-box-decoration-break: clone;
   }
 
-  /* Fade in animation for staggered rows */
-  @keyframes fade-in-up {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  .animate-fade-in-up {
-    animation: fade-in-up 0.5s ease-out forwards;
-    opacity: 0;
-  }
-
-  @keyframes bar-grow {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
-  }
-
-  .animate-bar-grow {
-    animation: bar-grow 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .reveal-section {
-    opacity: 0;
-    transform: translateY(28px);
-    transition:
-      opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: var(--reveal-delay, 0ms);
-  }
-
-  .reveal-section.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
   .player-card {
     perspective: 1200px;
-  }
-
-  .player-card-inner {
-    transform-style: preserve-3d;
-    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .player-card[data-flipped="true"] .player-card-inner {
-    transform: rotateY(180deg);
-  }
-
-  .player-card-face {
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-  }
-
-  .player-card-back {
-    transform: rotateY(180deg);
   }
 
   /* Loading pulse */
@@ -383,40 +240,6 @@
     animation: pulse-arena 1.5s ease-in-out infinite;
   }
 
-  /* Shuttlecock floating animation (kept for shared components) */
-  @keyframes shuttlecock-float {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    25% { transform: translateY(-12px) rotate(3deg); }
-    50% { transform: translateY(-6px) rotate(-2deg); }
-    75% { transform: translateY(-15px) rotate(2deg); }
-  }
-
-  .arena-divider {
-    height: 2px;
-    background: hsl(var(--foreground));
-  }
-
-  /* Leader separator bars — themable via CSS vars, identical feel across light/dark. */
-  .leader-separator {
-    width: 100%;
-    display: block;
-  }
-  .leader-separator-1 {
-    background: linear-gradient(
-      to right,
-      hsl(var(--leader-sep-1-from) / var(--leader-sep-1-from-alpha)) 0%,
-      hsl(var(--leader-sep-1-via)  / var(--leader-sep-1-via-alpha))  50%,
-      hsl(var(--leader-sep-1-to)   / var(--leader-sep-1-to-alpha))   100%
-    );
-  }
-  .leader-separator-2 {
-    background: linear-gradient(
-      to right,
-      hsl(var(--leader-sep-2-from) / var(--leader-sep-2-from-alpha)) 0%,
-      hsl(var(--leader-sep-2-via)  / var(--leader-sep-2-via-alpha))  50%,
-      hsl(var(--leader-sep-2-to)   / var(--leader-sep-2-to-alpha))   100%
-    );
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -431,10 +254,5 @@
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .reveal-section {
-    opacity: 1;
-    transform: none;
   }
 }

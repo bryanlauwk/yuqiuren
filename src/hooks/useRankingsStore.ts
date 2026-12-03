@@ -330,21 +330,9 @@ export function useRankingsStore() {
     if (error) throw error;
   };
 
-  // Get base points for a result type and session type
-  const getBasePoints = (sessionType: SessionType, resultType: ResultType): number => {
-    if (sessionType === '3_teams') {
-      switch (resultType) {
-        case 'champion': return 3;
-        case 'runner_up': return 2;
-        case 'attendance': return 1;
-      }
-    } else {
-      switch (resultType) {
-        case 'champion': return 2;
-        case 'runner_up': return 1;
-        case 'attendance': return 0;
-      }
-    }
+  const BASE_POINTS: Record<SessionType, Record<ResultType, number>> = {
+    '3_teams': { champion: 3, runner_up: 2, attendance: 1 },
+    '2_teams': { champion: 2, runner_up: 1, attendance: 0 },
   };
 
   // Record session results for multiple players
@@ -355,53 +343,25 @@ export function useRankingsStore() {
     runnerUps: string[],
     attendance: string[]
   ) => {
-    const resultsToInsert: Array<{
-      session_id: string;
-      player_id: string;
-      result_type: ResultType;
-      base_points: number;
-      streak_bonus: number;
-      total_points: number;
-    }> = [];
-
-    // Process champions with streak bonus
-    for (const playerId of champions) {
-      const basePoints = getBasePoints(sessionType, 'champion');
-      const streakBonus = await calculateStreakBonus(playerId, sessionId);
-      resultsToInsert.push({
-        session_id: sessionId,
-        player_id: playerId,
-        result_type: 'champion',
-        base_points: basePoints,
-        streak_bonus: streakBonus,
-        total_points: basePoints + streakBonus,
-      });
-    }
-
-    // Process runner-ups (no streak bonus)
-    for (const playerId of runnerUps) {
-      const basePoints = getBasePoints(sessionType, 'runner_up');
-      resultsToInsert.push({
-        session_id: sessionId,
-        player_id: playerId,
-        result_type: 'runner_up',
-        base_points: basePoints,
-        streak_bonus: 0,
-        total_points: basePoints,
-      });
-    }
-
-    // Process attendance (only for 3-team sessions)
-    if (sessionType === '3_teams') {
-      for (const playerId of attendance) {
-        const basePoints = getBasePoints(sessionType, 'attendance');
+    const groups: Array<[ResultType, string[]]> = [
+      ['champion', champions],
+      ['runner_up', runnerUps],
+      // Attendance only scores in 3-team sessions
+      ['attendance', sessionType === '3_teams' ? attendance : []],
+    ];
+    const resultsToInsert = [];
+    for (const [resultType, playerIds] of groups) {
+      for (const playerId of playerIds) {
+        const basePoints = BASE_POINTS[sessionType][resultType];
+        // Only champions earn a streak bonus
+        const streakBonus = resultType === 'champion' ? await calculateStreakBonus(playerId, sessionId) : 0;
         resultsToInsert.push({
           session_id: sessionId,
           player_id: playerId,
-          result_type: 'attendance',
+          result_type: resultType,
           base_points: basePoints,
-          streak_bonus: 0,
-          total_points: basePoints,
+          streak_bonus: streakBonus,
+          total_points: basePoints + streakBonus,
         });
       }
     }
