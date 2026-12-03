@@ -7,7 +7,7 @@ The source is about 404 KB. About 134 KB of it (one third) is never used by any 
 Nothing imports these files:
 - 32 unused stock UI pieces in `src/components/ui/` (sidebar, chart, menubar, carousel, calendar, command, form, select, dropdown/context menus, drawer, etc.). Before deleting each one, check that no remaining UI file imports it.
 - Old app pieces: `Reveal`, `SectionHeading`, `TierBadge`, `hero/CourtLines`.
-- `ShareRankingModal` and the `generate-ranking-image` backend function that only it calls. The AI share poster is no longer reachable from any page. This one needs your OK (see the question below).
+- `ShareRankingModal` and the `generate-ranking-image` backend function that only it calls. The AI share poster is no longer reachable from any page. Confirmed: delete it, and also stop the deployed backend function.
 - Remove npm packages that only the deleted files used (e.g. recharts, embla-carousel, cmdk, vaul, input-otp, react-day-picker, react-resizable-panels, unused Radix packages).
 
 Keep `src/lib/streak.test.ts`. It protects the streak-bonus rule.
