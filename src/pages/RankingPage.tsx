@@ -5,6 +5,8 @@ import { Footer } from '@/components/Footer';
 import { ArenaHero } from '@/components/ArenaHero';
 import { MobileRankingCard } from '@/components/MobileRankingCard';
 import { DesktopRankingTable } from '@/components/DesktopRankingTable';
+import { RankingPodium } from '@/components/RankingPodium';
+import { getWinRate } from '@/lib/ranking-display';
 import { LatestSessionCard } from '@/components/LatestSessionCard';
 import { PhotoLightbox } from '@/components/PhotoLightbox';
 import { Input } from '@/components/ui/input';
@@ -26,6 +28,9 @@ export default function RankingPage() {
   const viewRankings = rankingView === 'recent5' ? recentRankings : rankingView === 'winRate' ? winRateRankings : rankings;
   const filteredRankings = viewRankings.filter((r) => r.player_name.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
   const primaryMetric = rankingView === 'winRate' ? 'winRate' : 'points';
+  const showPodium = !search.trim() && filteredRankings.length > 3;
+  const listRankings = showPodium ? filteredRankings.slice(3) : filteredRankings;
+  const maxPoints = Math.max(1, ...viewRankings.map((r) => r.total_points));
   const handleAvatarClick = (src: string, alt: string) => setSelectedAvatar({ src, alt });
   const views: { value: RankingView; label: string }[] = [
     { value: 'overall', label: isZh ? '总榜' : 'Overall' },
@@ -60,10 +65,11 @@ export default function RankingPage() {
                   <div role="status" className="py-14 text-center"><p className="font-semibold">{isZh ? '找不到这位球员' : 'No player found'}</p><button type="button" className="mt-3 min-h-11 text-sm text-primary underline underline-offset-4" onClick={() => setSearch('')}>{isZh ? '查看所有球员' : 'Show all players'}</button></div>
                 ) : (
                   <>
-                    <div className="hidden md:block"><DesktopRankingTable rankings={filteredRankings} onAvatarClick={handleAvatarClick} primaryMetric={primaryMetric} showRankDelta={rankingView === 'overall'} /></div>
+                    {showPodium && <RankingPodium top={filteredRankings.slice(0, 3)} onAvatarClick={handleAvatarClick} primaryMetric={primaryMetric} winRate={getWinRate} />}
+                    <div className="hidden md:block"><DesktopRankingTable rankings={listRankings} maxPoints={maxPoints} onAvatarClick={handleAvatarClick} primaryMetric={primaryMetric} showRankDelta={rankingView === 'overall'} /></div>
                     <div className="md:hidden">
 
-                      {filteredRankings.map((ranking) => <MobileRankingCard key={ranking.player_id} ranking={ranking} onAvatarClick={handleAvatarClick} primaryMetric={primaryMetric} showRankDelta={rankingView === 'overall'} />)}
+                      {listRankings.map((ranking) => <MobileRankingCard key={ranking.player_id} ranking={ranking} maxPoints={maxPoints} onAvatarClick={handleAvatarClick} primaryMetric={primaryMetric} showRankDelta={rankingView === 'overall'} />)}
                     </div>
                   </>
                 )}

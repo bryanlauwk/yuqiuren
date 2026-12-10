@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getAveragePoints, getWinRate } from '@/lib/ranking-display';
+import { StreakFlame } from '@/components/StreakFlame';
 import { RankDelta } from '@/components/RankDelta';
 import { RankingAvatar, RankingBadge } from '@/components/RankingAvatar';
 import type { PlayerRanking } from '@/types/ranking';
@@ -13,28 +14,30 @@ interface MobileRankingCardProps {
   onAvatarClick?: (avatarUrl: string, playerName: string) => void;
   primaryMetric?: 'points' | 'winRate';
   showRankDelta?: boolean;
+  maxPoints?: number;
 }
 
-export function MobileRankingCard({ ranking, onAvatarClick, primaryMetric = 'points', showRankDelta = true }: MobileRankingCardProps) {
+export function MobileRankingCard({ ranking, onAvatarClick, primaryMetric = 'points', showRankDelta = true, maxPoints = 0 }: MobileRankingCardProps) {
   const { language } = useLanguage();
   const isZh = language === 'zh';
   const [expanded, setExpanded] = useState(false);
   const detailsId = useId();
   return (
-    <div className={cn('border-b border-border/60 last:border-b-0', ranking.rank === 2 && '-mx-2 rounded-lg bg-primary/[0.07] px-2')}>
+    <div className={'border-b border-border/60 last:border-b-0'}>
       <div className="cs-mobile-row">
         <RankingBadge rank={ranking.rank} />
         <RankingAvatar ranking={ranking} onAvatarClick={onAvatarClick} className="h-9 w-9" />
         <button type="button" className="col-span-3 grid min-h-11 min-w-0 grid-cols-[minmax(0,1fr)_auto_1.25rem] items-center gap-2 text-left" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-controls={detailsId} aria-label={`${ranking.player_name} — ${isZh ? '球员数据' : 'player stats'}`}>
           <span className="min-w-0">
-            <span className={cn('block break-words text-sm font-semibold', ranking.rank === 2 && 'text-primary')}>{ranking.player_name}</span>
+            <span className="flex flex-wrap items-center gap-1.5"><span className="break-words text-base font-semibold">{ranking.player_name}</span><StreakFlame playerId={ranking.player_id} /></span>
             <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
               <span>{ranking.sessions_played} {isZh ? '场' : 'played'}</span>
               {showRankDelta && <RankDelta ranking={ranking} />}
             </span>
           </span>
-          <span className={cn('text-right text-xl font-bold tabular-nums', ranking.rank === 2 && 'text-primary')}>
-            {primaryMetric === 'winRate' ? `${getWinRate(ranking)}%` : ranking.total_points}
+          <span className="text-right">
+            <span className="block text-2xl font-bold tabular-nums">{primaryMetric === 'winRate' ? `${getWinRate(ranking)}%` : ranking.total_points}</span>
+            {maxPoints > 0 && <span className="cs-points-bar w-14" aria-hidden><span style={{ width: `${(ranking.total_points / maxPoints) * 100}%` }} /></span>}
           </span>
 
           <ChevronDown className={cn('h-4 w-4 text-muted-foreground transition-transform', expanded && 'rotate-180')} aria-hidden />
