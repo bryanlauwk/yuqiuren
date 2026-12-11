@@ -16,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useRankings } from '@/hooks/useRankings';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { buildRecentRankings, buildWinRateRankings, type RankingView } from '@/lib/ranking-views';
+import { cn } from '@/lib/utils';
 
 
 export default function RankingPage() {
@@ -31,6 +32,7 @@ export default function RankingPage() {
   };
   const [rankingView, setRankingView] = useState<RankingView>('overall');
   const [search, setSearch] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
   const recentRankings = useMemo(() => buildRecentRankings(rankings, sessions, results), [rankings, results, sessions]);
   const winRateRankings = useMemo(() => buildWinRateRankings(rankings), [rankings]);
   const viewRankings = rankingView === 'recent5' ? recentRankings : rankingView === 'winRate' ? winRateRankings : rankings;
@@ -40,6 +42,10 @@ export default function RankingPage() {
   const listRankings = showPodium ? filteredRankings.slice(3) : filteredRankings;
   const maxPoints = Math.max(1, ...viewRankings.map((r) => r.total_points));
   const handleAvatarClick = (src: string, alt: string) => setSelectedAvatar({ src, alt });
+  const closeSearch = () => {
+    setSearch('');
+    setSearchOpen(false);
+  };
   const views: { value: RankingView; label: string }[] = [
     { value: 'overall', label: isZh ? '总榜' : 'Overall' },
     { value: 'recent5', label: isZh ? '最近5场' : 'Last 5' },
@@ -54,14 +60,18 @@ export default function RankingPage() {
         <div id="rankings-anchor" className="cs-shell cs-home-grid mb-10 space-y-6 scroll-mt-24 lg:space-y-0">
           <section className="cs-panel min-w-0 p-3 sm:p-5" aria-label={isZh ? '联赛排行榜' : 'League rankings'}>
             <Tabs value={rankingView} onValueChange={(value) => setRankingView(value as RankingView)}>
-              <div className="flex flex-wrap items-center gap-3">
-                <TabsList className="grid h-auto min-w-0 flex-1 grid-cols-3 gap-1.5 bg-transparent p-0" aria-label={isZh ? '排行榜视图' : 'Ranking views'}>
+              <div className="flex items-center gap-2 sm:gap-3">
+                <TabsList className={cn('grid h-auto min-w-0 flex-1 grid-cols-3 gap-1.5 bg-transparent p-0', searchOpen && 'hidden sm:grid')} aria-label={isZh ? '排行榜视图' : 'Ranking views'}>
                   {views.map((view) => <TabsTrigger key={view.value} value={view.value} className="min-h-11 min-w-0 whitespace-normal rounded-lg border border-border/60 bg-secondary px-2 text-sm font-semibold leading-5 text-muted-foreground data-[state=active]:border-accent data-[state=active]:bg-accent data-[state=active]:text-accent-foreground data-[state=active]:shadow-none">{view.label}</TabsTrigger>)}
                 </TabsList>
-                <div className="relative w-full sm:w-44">
-                  <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" aria-hidden />
-                  <Input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={isZh ? '找球员' : 'Find a player'} aria-label={isZh ? '查找球员' : 'Find a player'} className="h-11 rounded-lg border-border/70 bg-secondary/60 pl-9 pr-9 text-base [&::-webkit-search-cancel-button]:appearance-none" />
-                  {search && <button type="button" onClick={() => setSearch('')} className="absolute right-0 top-0 flex h-11 w-9 items-center justify-center text-muted-foreground" aria-label={isZh ? '清除搜索' : 'Clear search'}><X className="h-4 w-4" /></button>}
+                <div className={cn('relative min-w-0', searchOpen ? 'flex flex-1 items-center gap-2 sm:block sm:flex-none' : 'sm:w-44')}>
+                  {!searchOpen && <span className="sm:hidden"><button type="button" className="cs-icon-button" onClick={() => setSearchOpen(true)} aria-label={isZh ? '查找球员' : 'Find a player'} aria-expanded={searchOpen} aria-controls="player-search"><Search className="h-4 w-4" aria-hidden /></button></span>}
+                  <div className={cn('relative min-w-0 flex-1 sm:block sm:w-44', !searchOpen && 'hidden')}>
+                    <Search className="pointer-events-none absolute left-3 top-3.5 h-4 w-4 text-muted-foreground" aria-hidden />
+                    <Input id="player-search" autoFocus={searchOpen} type="search" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === 'Escape') closeSearch(); }} placeholder={isZh ? '找球员' : 'Find a player'} aria-label={isZh ? '查找球员' : 'Find a player'} className="h-11 rounded-lg border-border/70 bg-secondary/60 pl-9 pr-9 text-base [&::-webkit-search-cancel-button]:appearance-none" />
+                    {search && <button type="button" onClick={closeSearch} className="absolute right-0 top-0 flex h-11 w-9 items-center justify-center text-muted-foreground" aria-label={isZh ? '清除并关闭搜索' : 'Clear and close search'}><X className="h-4 w-4" /></button>}
+                  </div>
+                  {searchOpen && !search && <span className="sm:hidden"><button type="button" className="cs-icon-button" onClick={closeSearch} aria-label={isZh ? '关闭搜索' : 'Close search'}><X className="h-4 w-4" /></button></span>}
                 </div>
               </div>
               <TabsContent value={rankingView} className="mt-2">

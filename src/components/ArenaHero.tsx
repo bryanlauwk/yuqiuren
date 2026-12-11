@@ -1,7 +1,6 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useRankings } from '@/hooks/useRankings';
 import { formatSessionDate } from '@/lib/session-date';
-import { ChampionSpotlight } from '@/components/ChampionSpotlight';
 
 export function ArenaHero() {
   const { language } = useLanguage();
@@ -24,7 +23,6 @@ export function ArenaHero() {
               <div key={s.label}><dt className="cs-hero-stat-label">{s.label}</dt><dd className="cs-hero-stat-value">{s.value}</dd></div>
             ))}
           </dl>
-          <ChampionSpotlight />
         </div>
         <div className="cs-hero-note">
           <p className="cs-hero-quote" lang={isZh ? 'zh-CN' : 'en'}>
