@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Search, Trophy, X } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
@@ -6,6 +6,8 @@ import { ArenaHero } from '@/components/ArenaHero';
 import { MobileRankingCard } from '@/components/MobileRankingCard';
 import { DesktopRankingTable } from '@/components/DesktopRankingTable';
 import { RankingPodium } from '@/components/RankingPodium';
+import { PlayerDetailsSheet } from '@/components/PlayerDetailsSheet';
+import type { PlayerRanking } from '@/types/ranking';
 import { getWinRate } from '@/lib/ranking-display';
 import { LatestSessionCard } from '@/components/LatestSessionCard';
 import { PhotoLightbox } from '@/components/PhotoLightbox';
@@ -21,6 +23,12 @@ export default function RankingPage() {
   const { language } = useLanguage();
   const isZh = language === 'zh';
   const [selectedAvatar, setSelectedAvatar] = useState<{ src: string; alt: string } | null>(null);
+  const [selectedPlayer, setSelectedPlayer] = useState<PlayerRanking | null>(null);
+  const playerTrigger = useRef<HTMLElement | null>(null);
+  const openPlayerDetails = (ranking: PlayerRanking) => {
+    playerTrigger.current = document.activeElement as HTMLElement;
+    setSelectedPlayer(ranking);
+  };
   const [rankingView, setRankingView] = useState<RankingView>('overall');
   const [search, setSearch] = useState('');
   const recentRankings = useMemo(() => buildRecentRankings(rankings, sessions, results), [rankings, results, sessions]);
@@ -65,11 +73,11 @@ export default function RankingPage() {
                   <div role="status" className="py-14 text-center"><p className="font-semibold">{isZh ? '找不到这位球员' : 'No player found'}</p><button type="button" className="mt-3 min-h-11 text-sm text-primary underline underline-offset-4" onClick={() => setSearch('')}>{isZh ? '查看所有球员' : 'Show all players'}</button></div>
                 ) : (
                   <>
-                    {showPodium && <RankingPodium top={filteredRankings.slice(0, 3)} onAvatarClick={handleAvatarClick} primaryMetric={primaryMetric} winRate={getWinRate} />}
+                    {showPodium && <RankingPodium top={filteredRankings.slice(0, 3)} onAvatarClick={handleAvatarClick} onPlayerClick={openPlayerDetails} primaryMetric={primaryMetric} winRate={getWinRate} />}
                     <div className="hidden md:block"><DesktopRankingTable rankings={listRankings} maxPoints={maxPoints} onAvatarClick={handleAvatarClick} primaryMetric={primaryMetric} showRankDelta={rankingView === 'overall'} /></div>
                     <div className="md:hidden">
 
-                      {listRankings.map((ranking) => <MobileRankingCard key={ranking.player_id} ranking={ranking} maxPoints={maxPoints} onAvatarClick={handleAvatarClick} primaryMetric={primaryMetric} showRankDelta={rankingView === 'overall'} />)}
+                      {listRankings.map((ranking) => <MobileRankingCard key={ranking.player_id} ranking={ranking} maxPoints={maxPoints} onAvatarClick={handleAvatarClick} onPlayerClick={openPlayerDetails} primaryMetric={primaryMetric} showRankDelta={rankingView === 'overall'} />)}
                     </div>
                   </>
                 )}
@@ -81,6 +89,7 @@ export default function RankingPage() {
         </div>
       </main>
       <Footer />
+      <PlayerDetailsSheet ranking={selectedPlayer} onClose={() => setSelectedPlayer(null)} onRestoreFocus={() => playerTrigger.current?.focus({ preventScroll: true })} />
       <PhotoLightbox images={selectedAvatar ? [selectedAvatar] : []} currentIndex={0} open={!!selectedAvatar} onClose={() => setSelectedAvatar(null)} />
     </div>
   );

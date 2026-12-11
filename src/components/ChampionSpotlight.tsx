@@ -17,7 +17,7 @@ export function ChampionSpotlight() {
   return (
     <div className="cs-spotlight">
       <p className="cs-spotlight-kicker"><Crown className="h-3.5 w-3.5" aria-hidden />{language === 'zh' ? '上期冠军' : 'Last champions'}</p>
-      <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-3">
+      <ul className="cs-spotlight-list mt-2 flex flex-wrap gap-x-5 gap-y-3">
         {champs.map((c) => (
           <li key={c!.player_id} className="flex items-center gap-2.5">
             <RankingAvatar ranking={c!} className="h-11 w-11 border-2 border-accent" />

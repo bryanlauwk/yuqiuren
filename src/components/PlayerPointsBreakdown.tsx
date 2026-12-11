@@ -8,7 +8,7 @@ const LABELS = {
   en: { champion: 'Champion', runner_up: 'Runner-up', attendance: 'Attended', date: 'Date', result: 'Result', base: 'Base', bonus: 'Streak', total: 'Total', empty: 'No matches yet' },
 };
 
-export function PlayerPointsBreakdown({ playerId }: { playerId: string }) {
+export function PlayerPointsBreakdown({ playerId, scrollWithin = true }: { playerId: string; scrollWithin?: boolean }) {
   const { sessions, results } = useRankings();
   const { language } = useLanguage();
   const l = language === 'zh' ? LABELS.zh : LABELS.en;
@@ -24,7 +24,7 @@ export function PlayerPointsBreakdown({ playerId }: { playerId: string }) {
   if (rows.length === 0) return <p className="py-3 text-sm text-muted-foreground">{l.empty}</p>;
 
   return (
-    <div className="max-h-72 overflow-y-auto rounded-lg border border-border/60">
+    <div className={cn('rounded-lg border border-border/60', scrollWithin && 'max-h-72 overflow-y-auto')}>
       <table className="w-full text-sm tabular-nums">
         <thead className="sticky top-0 bg-muted text-xs text-muted-foreground">
           <tr>
