@@ -10,17 +10,17 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-// A fresh preference namespace makes Courtside night-first for returning visitors
-// too. Subsequent explicit light/dark choices are still remembered.
+// Courtside opens in day mode for new and returning visitors alike.
+// An explicit light/dark choice is still remembered.
 // Keep this key in sync with the first-paint script in index.html.
 const STORAGE_KEY = 'yqr-courtside-theme';
 
 function getInitialTheme(): Theme {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return 'light';
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === 'light' ? 'light' : 'dark';
+    return window.localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 }
 
