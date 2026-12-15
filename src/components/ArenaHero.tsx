@@ -1,10 +1,8 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useRankings } from '@/hooks/useRankings';
-import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { formatSessionDate } from '@/lib/session-date';
 import { useSeasonWraps } from '@/hooks/useSeasonWraps';
-import { SeasonWrappedStory } from '@/components/SeasonWrappedStory';
 
 export function ArenaHero() {
   const { language } = useLanguage();
@@ -12,7 +10,6 @@ export function ArenaHero() {
   const isZh = language === 'zh';
   const { summaries } = useSeasonWraps();
   const wrap = summaries[0];
-  const [wrapOpen, setWrapOpen] = useState(false);
   const stats = [
     { value: loading ? '—' : players.length, label: isZh ? '位球员' : 'players' },
     { value: loading ? '—' : sessions.length, label: isZh ? '场比赛' : 'matches' },
@@ -30,9 +27,9 @@ export function ArenaHero() {
               <div key={s.label}><dt className="cs-hero-stat-label">{s.label}</dt><dd className="cs-hero-stat-value">{s.value}</dd></div>
             ))}
           </dl>
-          {wrap && <button type="button" className="cs-hero-wrap" onClick={() => setWrapOpen(true)} aria-label={`${wrap.year} Wrapped`}>
-            <span aria-hidden className="cs-hero-wrap-year">{wrap.year}</span>WRAPPED<ArrowUpRight className="h-4 w-4" aria-hidden />
-          </button>}
+          {wrap && <a href="#wrapped" className="cs-hero-wrap" onClick={(e) => { e.preventDefault(); document.getElementById('wrapped')?.scrollIntoView({ behavior: 'smooth' }); }} aria-label={`${wrap.year} Wrapped`}>
+            <span aria-hidden className="cs-hero-wrap-year">{wrap.year}</span>WRAPPED<ArrowDown className="h-4 w-4" aria-hidden />
+          </a>}
         </div>
         <div className="cs-hero-note">
           <p className="cs-hero-quote" lang={isZh ? 'zh-CN' : 'en'}>
@@ -41,7 +38,6 @@ export function ArenaHero() {
           </p>
         </div>
       </div>
-      <SeasonWrappedStory summary={wrapOpen ? wrap : undefined} zh={isZh} onClose={() => setWrapOpen(false)} />
     </section>
   );
 }

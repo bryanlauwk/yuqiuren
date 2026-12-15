@@ -3,6 +3,7 @@ import { Search, Trophy, X } from 'lucide-react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { ArenaHero } from '@/components/ArenaHero';
+import { SeasonWrappedScroll } from '@/components/SeasonWrappedScroll';
 import { MobileRankingCard } from '@/components/MobileRankingCard';
 import { DesktopRankingTable } from '@/components/DesktopRankingTable';
 import { RankingPodium } from '@/components/RankingPodium';
@@ -57,6 +58,7 @@ export default function RankingPage() {
       <Header />
       <main id="main-content" className="flex-1">
         <ArenaHero />
+        <SeasonWrappedScroll />
         <div id="rankings-anchor" className="cs-shell cs-home-grid mb-10 space-y-6 scroll-mt-24 lg:space-y-0">
           <section className="cs-panel min-w-0 p-3 sm:p-5" aria-label={isZh ? '联赛排行榜' : 'League rankings'}>
             <Tabs value={rankingView} onValueChange={(value) => setRankingView(value as RankingView)}>

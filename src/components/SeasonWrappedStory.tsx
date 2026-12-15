@@ -15,7 +15,7 @@ export function SeasonWrappedStory({ summary, zh, onClose }: { summary?: SeasonS
   </DialogPortal></Dialog>;
 }
 
-function CountUp({ value }: { value: number }) {
+export function CountUp({ value }: { value: number }) {
   const [shown, setShown] = useState(value);
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -32,14 +32,14 @@ function CountUp({ value }: { value: number }) {
   return <span aria-label={String(value)}><span aria-hidden>{shown}</span></span>;
 }
 
-function Portrait({ player, large = false }: { player: WrappedPlayer; large?: boolean }) {
+export function Portrait({ player, large = false }: { player: WrappedPlayer; large?: boolean }) {
   const [failed, setFailed] = useState(false);
   return <span className={`wrap-portrait ${large ? 'wrap-portrait-large' : ''}`}>
     {player.avatar_url && !failed ? <img src={player.avatar_url} alt="" onError={() => setFailed(true)} /> : <span>{player.name.slice(0, 2)}</span>}
   </span>;
 }
 
-function FinalPhotos({ sessionId, zh }: { sessionId: string; zh: boolean }) {
+export function FinalPhotos({ sessionId, zh }: { sessionId: string; zh: boolean }) {
   const { photos, error } = useSessionPhotos(sessionId);
   if (error || !photos.length) return null;
   return <div className="wrap-photo-strip" aria-label={zh ? '收官合照' : 'Final match photos'}>{photos.map((photo, i) => <img key={photo.id} src={photo.photo_url} alt={`${zh ? '收官合照' : 'Final match photo'} ${i + 1}`} loading="lazy" />)}</div>;
