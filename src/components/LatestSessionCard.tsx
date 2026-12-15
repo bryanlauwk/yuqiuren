@@ -5,7 +5,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useRankings } from '@/hooks/useRankings';
 import { useAllHighlights } from '@/hooks/useHighlights';
 import { HighlightsGallery } from '@/components/HighlightsGallery';
-import { PhotoLightbox } from '@/components/PhotoLightbox';
+import { MatchPhotos } from '@/components/MatchPhotos';
 import { formatSessionDate } from '@/lib/session-date';
 import { parseYouTubeId } from '@/lib/youtube';
 
@@ -15,7 +15,6 @@ export function LatestSessionCard() {
   const { sessions, loading } = useRankings();
   const { highlights } = useAllHighlights();
   const [galleryOpen, setGalleryOpen] = useState(false);
-  const [photoOpen, setPhotoOpen] = useState(false);
   const latest = sessions[0];
   const sessionHighlights = highlights.filter((h) => h.session_id === latest?.id && parseYouTubeId(h.youtube_url));
 
@@ -33,11 +32,7 @@ export function LatestSessionCard() {
         <p className="mt-3 text-3xl font-bold tracking-tight"><time dateTime={latest.session_date}>{formatSessionDate(latest.session_date, language, true)}</time></p>
         {latest.name && <p className="mt-2 break-words text-sm text-muted-foreground">{latest.name}</p>}
 
-        {latest.group_photo_url && (
-          <button type="button" className="mt-5 block w-full overflow-hidden rounded-lg bg-muted" onClick={() => setPhotoOpen(true)} aria-label={isZh ? `查看 ${dateLabel} 合影` : `View group photo from ${dateLabel}`}>
-            <img src={latest.group_photo_url} alt={isZh ? `${dateLabel} 球友合影` : `Badminton friends on ${dateLabel}`} className="cs-photo aspect-[4/3] transition-opacity hover:opacity-90" />
-          </button>
-        )}
+        <div className="mt-5"><MatchPhotos sessionId={latest.id} dateLabel={dateLabel} /></div>
         {sessionHighlights.length > 0 ? (
           <button type="button" className="cs-action mt-4 w-full" onClick={() => setGalleryOpen(true)}><Play className="h-4 w-4 fill-current" aria-hidden />{isZh ? '查看精彩片段' : 'Watch highlights'}<ArrowRight className="h-4 w-4" aria-hidden /></button>
         ) : (
@@ -45,7 +40,6 @@ export function LatestSessionCard() {
         )}
       </div>
       <HighlightsGallery open={galleryOpen} onClose={() => setGalleryOpen(false)} highlights={sessionHighlights} sessionLabel={dateLabel} />
-      <PhotoLightbox open={photoOpen} onClose={() => setPhotoOpen(false)} images={latest.group_photo_url ? [{ src: latest.group_photo_url, alt: dateLabel }] : []} currentIndex={0} />
     </aside>
   );
 }

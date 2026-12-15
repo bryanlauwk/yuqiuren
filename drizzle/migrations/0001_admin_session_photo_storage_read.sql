@@ -1,0 +1,1 @@
+CREATE POLICY "Admins can locate session photo files" ON storage.objects FOR SELECT TO authenticated USING (bucket_id='session-photos' AND (select private.has_role((select auth.uid()),'admin')));

@@ -5,6 +5,7 @@ import { Footer } from '@/components/Footer';
 import { PlayerManager } from '@/components/admin/PlayerManager';
 import { SessionCreator } from '@/components/admin/SessionCreator';
 import { SessionHistory } from '@/components/admin/SessionHistory';
+import { SeasonWrapManager } from '@/components/admin/SeasonWrapManager';
 import { AdminStats } from '@/components/admin/AdminStats';
 import { useRankings } from '@/hooks/useRankings';
 import { useAuth } from '@/hooks/useAuth';
@@ -29,7 +30,6 @@ export default function AdminRanking() {
     deleteSession,
     recordResults,
     updateSessionResults,
-    updateSessionPhoto,
   } = useRankings();
 
   useEffect(() => {
@@ -84,6 +84,7 @@ export default function AdminRanking() {
 
         {/* Main Grid */}
         <div className="grid gap-6 lg:grid-cols-2">
+          <SeasonWrapManager sessions={sessions} results={results} />
           {/* Session Creator */}
           <SessionCreator
             players={players}
@@ -98,7 +99,6 @@ export default function AdminRanking() {
             players={players}
             onDeleteSession={deleteSession}
             onUpdateResults={updateSessionResults}
-            onUpdatePhoto={updateSessionPhoto}
           />
 
           {/* Player Manager */}

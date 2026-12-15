@@ -5,7 +5,7 @@ import { Footer } from '@/components/Footer';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useRankings } from '@/hooks/useRankings';
 import { useAllHighlights } from '@/hooks/useHighlights';
-import { PhotoLightbox } from '@/components/PhotoLightbox';
+import { MatchPhotos } from '@/components/MatchPhotos';
 import { HighlightsGallery } from '@/components/HighlightsGallery';
 import { formatSessionDate } from '@/lib/session-date';
 import { parseYouTubeId } from '@/lib/youtube';
@@ -15,7 +15,6 @@ export default function SessionHistoryPage() {
   const isZh = language === 'zh';
   const { sessions, results, players, loading } = useRankings();
   const { highlights } = useAllHighlights();
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [galleryFor, setGalleryFor] = useState<string | null>(null);
   const playerNames = useMemo(() => new Map(players.map((player) => [player.id, player.name])), [players]);
   const highlightsBySession = useMemo(() => {
@@ -25,7 +24,6 @@ export default function SessionHistoryPage() {
     }
     return map;
   }, [highlights]);
-  const allPhotos = useMemo(() => sessions.filter((session) => session.group_photo_url).map((session) => ({ src: session.group_photo_url!, alt: `${isZh ? '球友合影' : 'Group photo'} · ${formatSessionDate(session.session_date, language)}`, sessionId: session.id })), [sessions, isZh, language]);
   const gallerySession = sessions.find((session) => session.id === galleryFor);
 
   return (
@@ -52,7 +50,7 @@ export default function SessionHistoryPage() {
               ];
               return (
                 <article key={session.id} className="cs-panel overflow-hidden" aria-label={dateLabel}>
-                  {session.group_photo_url && <button type="button" className="block w-full overflow-hidden bg-secondary" onClick={() => setLightboxIndex(allPhotos.findIndex((photo) => photo.sessionId === session.id))} aria-label={isZh ? `查看 ${dateLabel} 合影` : `View group photo from ${dateLabel}`}><img src={session.group_photo_url} alt={isZh ? `${dateLabel} 球友合影` : `Badminton friends on ${dateLabel}`} loading="lazy" className="cs-photo aspect-[4/3] transition-opacity hover:opacity-90" /></button>}
+                  <MatchPhotos sessionId={session.id} dateLabel={dateLabel} />
                   <div className="p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-bold"><time dateTime={session.session_date}>{dateLabel}</time></h2><span className="rounded-md bg-secondary px-2 py-1 text-xs text-muted-foreground">{session.session_type === '3_teams' ? (isZh ? '3 队模式' : '3 teams') : (isZh ? '2 队模式' : '2 teams')}</span></div>
                     {session.name && <p className="mt-2 text-sm text-muted-foreground">{session.name}</p>}
@@ -74,7 +72,6 @@ export default function SessionHistoryPage() {
           </div>
         )}
       </main>
-      <PhotoLightbox images={allPhotos} currentIndex={lightboxIndex ?? 0} open={lightboxIndex !== null} onClose={() => setLightboxIndex(null)} onIndexChange={setLightboxIndex} />
       {gallerySession && <HighlightsGallery open={!!galleryFor} onClose={() => setGalleryFor(null)} highlights={highlightsBySession.get(gallerySession.id) ?? []} sessionLabel={formatSessionDate(gallerySession.session_date, language)} />}
       <Footer />
     </div>

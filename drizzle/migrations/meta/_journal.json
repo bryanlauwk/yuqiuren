@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797317411507,
+      "tag": "0000_match_photos_and_season_wraps",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797317836089,
+      "tag": "0001_admin_session_photo_storage_read",
+      "breakpoints": true
+    }
+  ]
+}

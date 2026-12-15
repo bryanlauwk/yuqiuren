@@ -6,7 +6,7 @@
       // Apply the saved Courtside choice before styles paint; default to day.
       try {
         document.documentElement.classList.toggle('dark', localStorage.getItem('yqr-courtside-theme') === 'dark');
-      } catch { /* Keep the night-mode HTML default if storage is blocked. */ }
+      } catch { /* Keep the light-mode HTML default if storage is blocked. */ }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

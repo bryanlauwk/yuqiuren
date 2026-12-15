@@ -1,14 +1,13 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar, Trophy, Medal, Users, Trash2, Pencil, History, Camera, X, Loader2, Film } from 'lucide-react';
+import { Calendar, Trophy, Medal, Users, Trash2, Pencil, History, Film } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { TournamentSession, SessionResult, Player, SessionType } from '@/types/ranking';
 import { format } from 'date-fns';
 import { SessionResultsEditor } from './SessionResultsEditor';
 import { SessionHighlightsEditor } from './SessionHighlightsEditor';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
+import { MatchPhotoManager } from './MatchPhotoManager';
 
 interface SessionHistoryProps {
   sessions: TournamentSession[];
@@ -22,7 +21,6 @@ interface SessionHistoryProps {
     runnerUps: string[],
     attendance: string[]
   ) => Promise<void>;
-  onUpdatePhoto: (sessionId: string, photoUrl: string | null) => Promise<void>;
 }
 
 export function SessionHistory({ 
@@ -31,15 +29,10 @@ export function SessionHistory({
   players,
   onDeleteSession,
   onUpdateResults,
-  onUpdatePhoto,
 }: SessionHistoryProps) {
   const { t } = useLanguage();
   const [editingSession, setEditingSession] = useState<TournamentSession | null>(null);
   const [highlightsForSession, setHighlightsForSession] = useState<TournamentSession | null>(null);
-  const [uploadingSessionId, setUploadingSessionId] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [targetSessionId, setTargetSessionId] = useState<string | null>(null);
-
   const getPlayerName = (playerId: string) => {
     return players.find(p => p.id === playerId)?.name || 'Unknown';
   };
@@ -61,78 +54,8 @@ export function SessionHistory({
     }
   };
 
-  const handlePhotoUpload = (sessionId: string) => {
-    setTargetSessionId(sessionId);
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !targetSessionId) return;
-
-    setUploadingSessionId(targetSessionId);
-
-    try {
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${targetSessionId}-${Date.now()}.${fileExt}`;
-      const filePath = `session-photos/${fileName}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from('session-photos')
-        .upload(fileName, file);
-
-      if (uploadError) throw uploadError;
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('session-photos')
-        .getPublicUrl(fileName);
-
-      await onUpdatePhoto(targetSessionId, publicUrl);
-      toast.success(t.admin.photoUploaded);
-    } catch (error) {
-      console.error('Error uploading photo:', error);
-      toast.error('Failed to upload photo');
-    } finally {
-      setUploadingSessionId(null);
-      setTargetSessionId(null);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-    }
-  };
-
-  const handleRemovePhoto = async (session: TournamentSession) => {
-    if (!session.group_photo_url) return;
-
-    try {
-      // Extract filename from URL
-      const urlParts = session.group_photo_url.split('/');
-      const fileName = urlParts[urlParts.length - 1];
-
-      // Delete from storage
-      await supabase.storage
-        .from('session-photos')
-        .remove([fileName]);
-
-      // Update session
-      await onUpdatePhoto(session.id, null);
-      toast.success(t.admin.photoRemoved);
-    } catch (error) {
-      console.error('Error removing photo:', error);
-      toast.error('Failed to remove photo');
-    }
-  };
-
   return (
     <div className="bg-card rounded border-2 border-foreground p-6 shadow-[4px_4px_0_0_hsl(var(--foreground))]">
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={handleFileChange}
-      />
-
       <div className="flex items-center gap-3 mb-6">
         <div className="p-2 rounded-lg bg-chart-2/10">
           <History className="w-5 h-5 text-chart-2" />
@@ -158,11 +81,13 @@ export function SessionHistory({
           {sessions.map((session) => {
             const sessionResults = getSessionResults(session.id);
             const { champions, runnerUps, attendance } = groupResultsByType(sessionResults);
-            const isUploading = uploadingSessionId === session.id;
+
             
             return (
               <div 
-                key={session.id} 
+                key={session.id}
+                role="group"
+                aria-label={`Match ${session.session_date}`}
                 className="p-4 rounded-xl bg-muted/30 border border-border/50 space-y-3 hover:border-border transition-colors"
               >
                 {/* Session Header */}
@@ -191,19 +116,6 @@ export function SessionHistory({
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10"
-                      onClick={() => handlePhotoUpload(session.id)}
-                      disabled={isUploading}
-                    >
-                      {isUploading ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Camera className="w-4 h-4" />
-                      )}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-primary/10"
                       onClick={() => setHighlightsForSession(session)}
                       title={t.highlights.manage}
                     >
@@ -228,24 +140,7 @@ export function SessionHistory({
                   </div>
                 </div>
 
-                {/* Group Photo */}
-                {session.group_photo_url && (
-                  <div className="relative">
-                    <img 
-                      src={session.group_photo_url} 
-                      alt="Group photo"
-                      className="w-full h-32 object-cover rounded-lg"
-                    />
-                    <Button
-                      variant="destructive"
-                      size="icon"
-                      className="absolute top-2 right-2 h-6 w-6"
-                      onClick={() => handleRemovePhoto(session)}
-                    >
-                      <X className="w-3 h-3" />
-                    </Button>
-                  </div>
-                )}
+                <MatchPhotoManager sessionId={session.id} />
 
                 {/* Results */}
                 {sessionResults.length > 0 ? (

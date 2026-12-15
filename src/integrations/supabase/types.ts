@@ -24,6 +24,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           avatar_crop_x?: number | null
           avatar_crop_y?: number | null
@@ -44,6 +45,30 @@ export type Database = {
         }
         Relationships: []
       }
+      season_wraps: {
+        Row: {
+          final_session_id: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          final_session_id: string
+          year: number
+        }
+        Update: {
+          final_session_id?: string
+          year?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "season_wraps_final_session_id_fkey"
+            columns: ["final_session_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       session_highlights: {
         Row: {
           created_at: string
@@ -53,6 +78,7 @@ export type Database = {
           title: string | null
           youtube_url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -79,6 +105,39 @@ export type Database = {
           },
         ]
       }
+      session_photos: {
+        Row: {
+          created_at: string
+          id: string
+          photo_url: string
+          session_id: string
+          storage_path: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          photo_url: string
+          session_id: string
+          storage_path?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          photo_url?: string
+          session_id?: string
+          storage_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_photos_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       session_results: {
         Row: {
           base_points: number
@@ -90,6 +149,7 @@ export type Database = {
           streak_bonus: number
           total_points: number
         }
+        ComputedFields: never
         Insert: {
           base_points: number
           created_at?: string
@@ -136,6 +196,7 @@ export type Database = {
           session_date: string
           session_type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           group_photo_url?: string | null
@@ -161,6 +222,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -177,7 +239,16 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      season_summaries: {
+        Row: {
+          final_date: string | null
+          matches: number | null
+          players: Json | null
+          year: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never
