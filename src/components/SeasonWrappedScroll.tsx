@@ -74,40 +74,40 @@ export function SeasonWrappedScroll() {
   };
   const chapters: { tone: number; label: string; id?: string; render: (on: boolean) => ReactNode }[] = [
     { tone: 5, id: 'wrapped', label: zh ? '年度回顾' : 'Wrapped', render: on => <>
-      <R d={1}><h1 className="wrap-headline">{zh ? <>羽球人<br />{s.year}<br />年度回忆</> : <>YUQIUREN<br />{s.year}<br />WRAPPED</>}</h1></R>
+      <R d={1}><h1 className="wrap-headline">{zh ? <>羽球人<br />{s.year}<br /><span className="wrap-hl">年度回忆</span></> : <>YUQIUREN<br />{s.year}<br />WRAPPED</>}</h1></R>
       <R d={2}><div className="wrap-summary-grid"><div><strong><Num on={on} value={s.matches} /></strong><span>{zh ? '场比赛' : 'MATCHES'}</span></div><div><strong><Num on={on} value={turnouts} /></strong><span>{zh ? '人次出赛' : 'APPEARANCES'}</span></div></div></R>
     </> },
     { tone: 0, label: zh ? '年度积分冠军' : 'Season points leader', render: on => <>
-      <R d={1}><h2 className="wrap-headline">{zh ? <>这一年，<br />站上巅峰。</> : <>A YEAR.<br />A CHAMPION.</>}</h2></R>
+      <R d={1}><h2 className="wrap-headline">{zh ? <>这一年，<br />站上<span className="wrap-hl">巅峰</span></> : <>A YEAR.<br />A CHAMPION.</>}</h2></R>
       {champion && <><R d={2}><div className="wrap-champion"><Portrait player={champion} large /><div><Trophy className="mb-2" size={28} /><p className="wrap-player-name">{champion.name}</p></div></div></R>
       <R d={3}><div className="wrap-metric"><Num on={on} value={champion.points} /><span>{zh ? '积分' : 'POINTS'}</span></div><p className="wrap-substat">{champion.titles} {zh ? '次夺冠' : 'titles'} · {champion.played} {zh ? '场出赛' : 'played'}</p></R></>}
     </> },
     { tone: 1, label: zh ? '年度前五' : 'The top five', render: () => <>
-      <R d={1}><h2 className="wrap-headline">{zh ? <>高手过招。<br />五强登场。</> : <>THE TOP<br />OF THE GAME.</>}</h2></R>
+      <R d={1}><h2 className="wrap-headline">{zh ? <>高手过招。<br /><span className="wrap-hl">五强</span>登场。</> : <>THE TOP<br />OF THE GAME.</>}</h2></R>
       <ol className="wrap-leaderboard">{s.players.slice(0, 5).map((p, i) => <R key={p.player_id} d={i + 2}><li><span className="wrap-position">{i + 1}</span><Portrait player={p} /><span className="min-w-0 flex-1 font-bold break-words">{p.name}</span><span className="wrap-row-points">{p.points}<small>{zh ? '积分' : 'PTS'}</small></span></li></R>)}</ol>
     </> },
     ...(dark && h.darkHorse ? [{ tone: 6, label: zh ? '赛季黑马' : 'Dark horse', render: (on: boolean) => <>
-      <R d={1}><TrendingUp className="wrap-feature-icon" /><h2 className="wrap-headline">{zh ? <>下半季，<br />一路狂飙。</> : <>THE SECOND<br />HALF SURGE.</>}</h2></R>
+      <R d={1}><TrendingUp className="wrap-feature-icon" /><h2 className="wrap-headline">{zh ? <>下半季，<br />一路<span className="wrap-hl">狂飙</span></> : <>THE SECOND<br />HALF SURGE.</>}</h2></R>
       <R d={2}><div className="wrap-champion"><Portrait player={dark} large /><p className="wrap-player-name">{dark.name}</p></div></R>
       <R d={3}><div className="wrap-metric">+<Num on={on} value={h.darkHorse!.gain} /><span>{zh ? '积分' : 'POINTS'}</span></div><p className="wrap-substat">{zh ? '上半季' : 'First half'} {h.darkHorse!.first} → {zh ? '下半季' : 'second half'} {h.darkHorse!.second}</p></R>
     </> }] : []),
     { tone: 2, label: zh ? '最长连冠' : 'Longest title streak', render: on => <>
-      <R d={1}><Flame className="wrap-feature-icon" /><h2 className="wrap-headline">{zh ? <>手感，<br />热到发烫。</> : <>TOO HOT<br />TO STOP.</>}</h2></R>
+      <R d={1}><Flame className="wrap-feature-icon" /><h2 className="wrap-headline">{zh ? <>手感，<br />热到<span className="wrap-hl">发烫</span></> : <>TOO HOT<br />TO STOP.</>}</h2></R>
       <R d={2}><div className="wrap-metric"><Num on={on} value={streaks[0]?.longest_streak ?? 0} /><span>{zh ? '连冠' : 'IN A ROW'}</span></div></R>
       <R d={3}><div className="wrap-award-names">{streaks.map(p => <div key={p.player_id}><Portrait player={p} /><span>{p.name}</span></div>)}</div></R>
     </> },
     { tone: 3, label: zh ? '劳模全勤奖' : 'Iron man award', render: on => <>
-      <R d={1}><h2 className="wrap-headline">{zh ? <>风雨无阻，<br />场场都在。</> : <>RAIN OR SHINE.<br />ALWAYS HERE.</>}</h2></R>
+      <R d={1}><h2 className="wrap-headline">{zh ? <>风雨无阻，<br />场场<span className="wrap-hl">都在</span></> : <>RAIN OR SHINE.<br />ALWAYS HERE.</>}</h2></R>
       <R d={2}><div className="wrap-metric"><Num on={on} value={attendance[0]?.played ?? 0} /><span>/ {s.matches} {zh ? '场' : 'MATCHES'}</span></div></R>
       <R d={3}><div className="wrap-award-names">{attendance.map(p => <div key={p.player_id}><Portrait player={p} /><span>{p.name}</span></div>)}</div></R>
     </> },
     ...(finalists.length ? [{ tone: 7, label: zh ? '激战之王' : 'Final-day king', render: (on: boolean) => <>
-      <R d={1}><Swords className="wrap-feature-icon" /><h2 className="wrap-headline">{zh ? <>每一场决战，<br />都有他。</> : <>EVERY BIG<br />BATTLE.</>}</h2></R>
+      <R d={1}><Swords className="wrap-feature-icon" /><h2 className="wrap-headline">{zh ? <>每一场决战，<br />都有<span className="wrap-hl">他</span></> : <>EVERY BIG<br />BATTLE.</>}</h2></R>
       <R d={2}><div className="wrap-metric"><Num on={on} value={h.finalists[0].count} /><span>{zh ? '次冠亚军' : 'TOP-TWO FINISHES'}</span></div></R>
       <R d={3}><div className="wrap-award-names">{finalists.map(p => <div key={p.player_id}><Portrait player={p} /><span>{p.name}</span></div>)}</div></R>
     </> }] : []),
     { tone: 1, label: zh ? '记录里程碑' : 'Season milestones', render: () => <>
-      <R d={1}><h2 className="wrap-headline">{zh ? <>写进<br />纪录簿。</> : <>FOR THE<br />RECORD BOOKS.</>}</h2></R>
+      <R d={1}><h2 className="wrap-headline">{zh ? <>写进<br /><span className="wrap-hl">纪录簿</span></> : <>FOR THE<br />RECORD BOOKS.</>}</h2></R>
       <div className="wrap-milestones">
         {h.biggestTurnout && <R d={2}><div><strong>{h.biggestTurnout.count}</strong><span>{zh ? '人同场，全年最热闹' : 'players, the busiest night'} · {h.biggestTurnout.date}</span></div></R>}
         {bestNight && h.bestNight && <R d={3}><div><strong>{h.bestNight.points}</strong><span>{zh ? '分，单场最高' : 'points, best single night'} · {bestNight.name} · {h.bestNight.date}</span></div></R>}
@@ -115,13 +115,13 @@ export function SeasonWrappedScroll() {
       </div>
     </> },
     { tone: 0, label: zh ? '收官之战' : 'The final match', render: () => <>
-      <R d={1}><h2 className="wrap-headline">{zh ? <>恭喜，<br />{s.year} 圆满收官！</> : <>CONGRATS.<br />{s.year} IS A WRAP!</>}</h2></R>
+      <R d={1}><h2 className="wrap-headline">{zh ? <>恭喜，<br />{s.year} <span className="wrap-hl">圆满收官！</span></> : <>CONGRATS.<br />{s.year} IS A WRAP!</>}</h2></R>
       <R d={2}><p className="wrap-cutoff">{zh ? '最后一场' : 'FINAL MATCH'} · {s.final_date}</p>{finalSession && <div className="mt-4"><FinalPhotos sessionId={finalSession.id} zh={zh} stack /></div>}</R>
       <R d={3}><div className="wrap-actions"><button type="button" onClick={share}><Share2 size={18} />{zh ? '分享战报' : 'Share recap'}</button><button type="button" disabled={!poster} onClick={async () => { if (!poster) return; try { await deliverSeasonPoster(poster, `yuqiuren-${s.year}-wrapped.png`); } catch { setMessage(zh ? '保存失败，请重试。' : 'Could not save. Please retry.'); } }}><Download size={18} />{zh ? '保存海报' : 'Save poster'}</button></div>
       <p className="wrap-status" role="status">{message}</p></R>
     </> },
     { tone: 4, label: `${next}`, render: () => <>
-      <R d={1}><h2 className="wrap-headline">{zh ? <>{next}，<br />未完待续……</> : <>{next}.<br />TO BE CONTINUED…</>}</h2></R>
+      <R d={1}><h2 className="wrap-headline">{zh ? <>{next}，<br /><span className="wrap-hl">未完待续……</span></> : <>{next}.<br />TO BE CONTINUED…</>}</h2></R>
       <R d={2}><p className="wrap-substat">{zh ? '球场见。' : 'See you on court.'}</p>
       <Link to="/rankings" className="wrap-cta">{zh ? '查看完整积分榜' : 'See full standings'}<ArrowRight size={18} aria-hidden /></Link></R>
     </> },

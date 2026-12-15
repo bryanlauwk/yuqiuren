@@ -346,6 +346,23 @@
   @media (prefers-reduced-motion: reduce) { .wrap-scroll-section .wrap-reveal { opacity: 1; transform: none; transition: none; } }
   @keyframes wrap-reveal { from { opacity: 0; transform: translateY(18px) rotate(-1deg); } to { opacity: 1; transform: translateY(0) rotate(0); } }
   @media (min-width: 768px) { .wrap-story { inset: 1.5rem; border-radius: 1.25rem; } .wrap-header { padding-inline: 2rem; } }
-  @media (max-width: 399px) { .wrap-stage { padding-inline: 1.1rem; } .wrap-headline { font-size: 2.4rem; } .wrap-leaderboard li { gap: .6rem; padding: .65rem .7rem; } .wrap-portrait { width: 2.75rem; height: 2.75rem; } .wrap-portrait-large { width: 5.5rem; height: 5.5rem; } }
+  @media (max-width: 399px) { .wrap-stage { padding-inline: 1.1rem; } .wrap-leaderboard li { gap: .6rem; padding: .65rem .7rem; } .wrap-portrait { width: 2.75rem; height: 2.75rem; } .wrap-portrait-large { width: 5.5rem; height: 5.5rem; } }
   @media (prefers-reduced-motion: reduce) { .wrap-chapter { animation: none; } .wrap-entry { transition: none; } }
 }
+
+/* Wrapped typography, CNY Hits Tracker style */
+.wrap-scroll-section { --wrap-font: 'Bricolage Grotesque', 'Noto Sans SC', system-ui, sans-serif; font-family: 'Noto Sans SC', system-ui, sans-serif; }
+.wrap-scroll-section .wrap-headline { font-family: var(--wrap-font); font-weight: 900; font-size: clamp(3.4rem, 19vw, 10rem); line-height: .92; letter-spacing: -.05em; }
+.wrap-scroll-section .wrap-hl { display: inline-block; padding: 0 .12em; background: hsl(var(--story-pop)); color: hsl(var(--story-bg)); transform: rotate(-2deg); border-radius: .08em; }
+.wrap-scroll-section .wrap-kicker { display: inline-block; padding: .45rem .9rem; border-radius: .4rem; background: hsl(var(--story-fg)); color: hsl(var(--story-bg)); font-size: .85rem; letter-spacing: .12em; transform: rotate(-3deg); }
+.wrap-scroll-section .wrap-player-name { font-family: var(--wrap-font); font-size: clamp(2.6rem, 13vw, 6.5rem); line-height: .95; letter-spacing: -.04em; }
+.wrap-scroll-section .wrap-metric > span:first-child { font-family: var(--wrap-font); font-weight: 800; font-size: clamp(8rem, 32vw, 14rem); line-height: .85; letter-spacing: -.06em; }
+.wrap-scroll-section .wrap-metric > span:last-child { font-size: clamp(1.1rem, 4vw, 1.6rem); font-weight: 900; }
+.wrap-scroll-section .wrap-substat { font-size: clamp(1.1rem, 4.5vw, 1.5rem); font-weight: 700; }
+.wrap-scroll-section .wrap-summary-grid strong, .wrap-scroll-section .wrap-milestones strong { font-family: var(--wrap-font); font-weight: 800; letter-spacing: -.05em; line-height: .9; }
+.wrap-scroll-section .wrap-summary-grid strong { font-size: clamp(5rem, 22vw, 9rem); }
+.wrap-scroll-section .wrap-milestones strong { font-size: clamp(4rem, 18vw, 7rem); }
+.wrap-scroll-section .wrap-milestones span, .wrap-scroll-section .wrap-summary-grid span { font-size: clamp(1rem, 4vw, 1.35rem); font-weight: 900; }
+.wrap-scroll-section .wrap-leaderboard li { font-size: clamp(1.1rem, 4.5vw, 1.5rem); }
+.wrap-scroll-section .wrap-award-names span { font-size: clamp(1.2rem, 5vw, 1.8rem); font-weight: 900; }
+.cs-wrap-banner { display: flex; align-items: center; justify-content: center; padding-block: 1rem; }
