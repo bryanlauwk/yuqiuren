@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowRight, Download, Flame, Share2, Swords, TrendingUp, Trophy } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Download, Flame, List, Share2, Swords, TrendingUp, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useSeasonWraps } from '@/hooks/useSeasonWraps';
 import { useRankings } from '@/hooks/useRankings';
@@ -38,6 +39,77 @@ function R({ d = 0, children }: { d?: number; children: ReactNode }) {
 }
 
 const Num = ({ on, value }: { on: boolean; value: number }) => on ? <CountUp value={value} /> : <span>0</span>;
+
+type ChapterNavItem = { id: string; label: string };
+
+function ChapterNavigator({ items, year, zh }: { items: ChapterNavItem[]; year: number; zh: boolean }) {
+  const [active, setActive] = useState(0);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const marker = window.innerHeight * .45;
+      let current = 0;
+      items.forEach((item, index) => {
+        const section = document.getElementById(item.id);
+        if (section && section.getBoundingClientRect().top <= marker) current = index;
+      });
+      setActive(current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [items]);
+
+  const jumpTo = (id: string) => {
+    setOpen(false);
+    window.requestAnimationFrame(() => {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    });
+  };
+
+  return <nav className="wrap-chapter-nav" aria-label={zh ? '年度回顾章节' : 'Wrapped chapters'}>
+    <div className="wrap-chapter-progress" role="progressbar" aria-label={zh ? '章节进度' : 'Chapter progress'} aria-valuemin={1} aria-valuemax={items.length} aria-valuenow={active + 1}>
+      <span style={{ width: `${((active + 1) / items.length) * 100}%` }} />
+    </div>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <button type="button" className="wrap-chapter-nav-trigger" aria-label={zh ? `打开章节目录，当前第 ${active + 1} 章：${items[active].label}` : `Open chapters, currently chapter ${active + 1}: ${items[active].label}`}>
+          <List size={20} aria-hidden />
+          <span className="wrap-chapter-nav-count">{String(active + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</span>
+          <span className="wrap-chapter-nav-label">{items[active].label}</span>
+          <span className="wrap-chapter-nav-action">{zh ? '目录' : 'Chapters'}<ArrowUpRight size={16} aria-hidden /></span>
+        </button>
+      </DialogTrigger>
+      <DialogContent className="wrap-directory">
+        <DialogHeader>
+          <DialogTitle className="wrap-directory-title">{year} {zh ? '章节目录' : 'Chapters'}</DialogTitle>
+          <DialogDescription className="sr-only">{zh ? '选择章节即可跳转。' : 'Choose a chapter to jump to it.'}</DialogDescription>
+        </DialogHeader>
+        <ol className="wrap-directory-list">
+          {items.map((item, index) => <li key={item.id}>
+            <button type="button" aria-current={active === index ? 'location' : undefined} onClick={() => jumpTo(item.id)}>
+              <span className="wrap-directory-number">{String(index + 1).padStart(2, '0')}</span>
+              <span className="wrap-directory-label">{item.label}</span>
+              <ArrowUpRight size={18} aria-hidden />
+            </button>
+          </li>)}
+        </ol>
+      </DialogContent>
+    </Dialog>
+  </nav>;
+}
 
 export function SeasonWrappedScroll() {
   const { language } = useLanguage();
