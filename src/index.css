@@ -327,6 +327,18 @@
   .wrap-status { font-size: .8rem; font-weight: 600; text-align: center; padding: .5rem 1rem 1rem; }
   .wrap-scroll-section { --story-bg: var(--wrap-red); --story-fg: var(--wrap-paper); --story-pop: var(--wrap-lime); position: relative; isolation: isolate; overflow: hidden; display: flex; min-height: 100svh; padding: 5rem 1.5rem; background: hsl(var(--story-bg)); color: hsl(var(--story-fg)); scroll-margin-top: 4rem; }
   .wrap-scroll-section .wrap-chapter { animation: none; }
+  .wrap-tone-5 { --story-bg: var(--wrap-paper); --story-fg: var(--wrap-ink); --story-pop: var(--wrap-red); }
+  .wrap-tone-6 { --story-bg: var(--wrap-ink); --story-fg: var(--wrap-paper); --story-pop: var(--wrap-orange); }
+  .wrap-tone-7 { --story-bg: var(--wrap-red); --story-fg: var(--wrap-paper); --story-pop: var(--wrap-lime); }
+  .wrap-photo-stack { position: relative; z-index: 1; display: grid; gap: .75rem; margin-bottom: .75rem; }
+  .wrap-photo-stack img { width: 100%; height: auto; object-fit: contain; border-radius: .6rem; background: hsl(var(--story-fg) / .08); }
+  .wrap-milestones { display: grid; gap: 1rem; margin-top: 1.5rem; }
+  .wrap-milestones > div { border-top: 2px solid hsl(var(--story-fg) / .3); padding-top: .9rem; }
+  .wrap-milestones strong { display: block; font-family: Anton, sans-serif; font-size: clamp(2.5rem, 9vw, 4.5rem); line-height: 1; color: hsl(var(--story-pop)); }
+  .wrap-milestones span { font-weight: 800; }
+  .wrap-topbar { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: max(.75rem, env(safe-area-inset-top)) 1rem .75rem; pointer-events: none; }
+  .wrap-topbar > * { pointer-events: auto; }
+  .wrap-topbar-brand, .wrap-topbar-skip { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; padding: .5rem .9rem; border-radius: 2rem; background: hsl(var(--wrap-paper) / .92); color: hsl(var(--wrap-ink)); font-weight: 900; font-size: .9rem; backdrop-filter: blur(10px); box-shadow: 0 2px 10px hsl(0 0% 0% / .12); }
   .wrap-scroll-section .wrap-reveal { opacity: 0; transform: translateY(32px) scale(.98); transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--d, 0) * 110ms); }
   .wrap-scroll-section.in-view .wrap-reveal { opacity: 1; transform: none; }
   .wrap-scroll-section button:focus-visible, .wrap-scroll-section a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }

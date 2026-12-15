@@ -1,6 +1,7 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useRankings } from '@/hooks/useRankings';
-import { ArrowDown } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { formatSessionDate } from '@/lib/session-date';
 import { useSeasonWraps } from '@/hooks/useSeasonWraps';
 
@@ -27,9 +28,9 @@ export function ArenaHero() {
               <div key={s.label}><dt className="cs-hero-stat-label">{s.label}</dt><dd className="cs-hero-stat-value">{s.value}</dd></div>
             ))}
           </dl>
-          {wrap && <a href="#wrapped" className="cs-hero-wrap" onClick={(e) => { e.preventDefault(); document.getElementById('wrapped')?.scrollIntoView({ behavior: 'smooth' }); }} aria-label={`${wrap.year} Wrapped`}>
-            <span aria-hidden className="cs-hero-wrap-year">{wrap.year}</span>WRAPPED<ArrowDown className="h-4 w-4" aria-hidden />
-          </a>}
+          {wrap && <Link to="/" className="cs-hero-wrap" aria-label={`${wrap.year} Wrapped`}>
+            <span aria-hidden className="cs-hero-wrap-year">{wrap.year}</span>WRAPPED<ArrowUpRight className="h-4 w-4" aria-hidden />
+          </Link>}
         </div>
         <div className="cs-hero-note">
           <p className="cs-hero-quote" lang={isZh ? 'zh-CN' : 'en'}>

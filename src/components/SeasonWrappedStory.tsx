@@ -39,10 +39,10 @@ export function Portrait({ player, large = false }: { player: WrappedPlayer; lar
   </span>;
 }
 
-export function FinalPhotos({ sessionId, zh }: { sessionId: string; zh: boolean }) {
+export function FinalPhotos({ sessionId, zh, stack = false }: { sessionId: string; zh: boolean; stack?: boolean }) {
   const { photos, error } = useSessionPhotos(sessionId);
   if (error || !photos.length) return null;
-  return <div className="wrap-photo-strip" aria-label={zh ? '收官合照' : 'Final match photos'}>{photos.map((photo, i) => <img key={photo.id} src={photo.photo_url} alt={`${zh ? '收官合照' : 'Final match photo'} ${i + 1}`} loading="lazy" />)}</div>;
+  return <div className={stack ? 'wrap-photo-stack' : 'wrap-photo-strip'} aria-label={zh ? '收官合照' : 'Final match photos'}>{photos.map((photo, i) => <img key={photo.id} src={photo.photo_url} alt={`${zh ? '收官合照' : 'Final match photo'} ${i + 1}`} loading="lazy" />)}</div>;
 }
 
 function Story({ summary: s, zh, onRestoreFocus }: { summary: SeasonSummary; zh: boolean; onRestoreFocus: () => void }) {

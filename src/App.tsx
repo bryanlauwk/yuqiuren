@@ -10,6 +10,7 @@ import { RankingsProvider } from "@/hooks/useRankings";
 
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import RankingPage from "./pages/RankingPage";
+import WrappedHome from "./pages/WrappedHome";
 
 const AdminRanking = lazy(() => import("./pages/AdminRanking"));
 const RosterPage = lazy(() => import("./pages/RosterPage"));
@@ -62,7 +63,8 @@ const App = () => (
             <HashScroll />
             <Suspense fallback={<RouteFallback />}>
               <Routes>
-                <Route path="/" element={<RankingPage />} />
+                <Route path="/" element={<WrappedHome />} />
+                <Route path="/rankings" element={<RankingPage />} />
                 <Route path="/roster" element={<RosterPage />} />
                 <Route path="/history" element={<SessionHistoryPage />} />
                 <Route

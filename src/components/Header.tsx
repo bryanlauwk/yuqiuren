@@ -13,7 +13,7 @@ export function Header() {
   const { language } = useLanguage();
   const isZh = language === 'zh';
   const navItems = [
-    { to: '/', label: isZh ? '积分榜' : 'Rankings', icon: Trophy },
+    { to: '/rankings', label: isZh ? '积分榜' : 'Rankings', icon: Trophy },
     { to: '/roster', label: isZh ? '球员' : 'Players', icon: Users },
     { to: '/history', label: isZh ? '比赛记录' : 'Matches', icon: PlaySquare },
   ];

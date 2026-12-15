@@ -7,5 +7,5 @@
 
 - Match photos use session_photos, with legacy photos copied once; public and admin galleries share useSessionPhotos. Why: batch uploads must never overwrite earlier photos.
 - Annual Wrapped statistics come from the security-invoker season_summaries view through the admin-selected year cutoff. Why: count all matching rows without changing scoring or combining years.
-- Homepage Wrapped is SeasonWrappedScroll (inline scroll chapters, isolated Wrapped palette, season summaries); it reuses helpers exported from SeasonWrappedStory. Why: story styling never changes the landing theme or scoring; posters render locally.
+- `/` is WrappedHome (SeasonWrappedScroll only, floating top bar); full standings live at `/rankings`. Extra chapters come from the pure `seasonHighlights` helper limited to the season year through its final match. Why: the yearly recap and the dense standings stay separate; story styling never changes scoring.
 - Admin session-photo storage SELECT policy must accompany deletion permissions. Why: storage cannot locate rows for deletion without SELECT.

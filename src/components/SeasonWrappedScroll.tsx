@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowDown, Download, Flame, Share2, Trophy } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { ArrowRight, Download, Flame, Share2, Swords, TrendingUp, Trophy } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useSeasonWraps } from '@/hooks/useSeasonWraps';
 import { useRankings } from '@/hooks/useRankings';
-import { awardLeaders } from '@/lib/season-wrap';
+import { awardLeaders, seasonHighlights } from '@/lib/season-wrap';
 import { createSeasonPoster, deliverSeasonPoster } from '@/lib/season-poster';
 import { CountUp, FinalPhotos, Portrait } from '@/components/SeasonWrappedStory';
 
@@ -42,7 +43,7 @@ export function SeasonWrappedScroll() {
   const { language } = useLanguage();
   const zh = language === 'zh';
   const { summaries } = useSeasonWraps();
-  const { sessions } = useRankings();
+  const { sessions, results } = useRankings();
   const s = summaries[0];
   const [poster, setPoster] = useState<Blob | null>(null);
   const [message, setMessage] = useState('');
@@ -52,12 +53,18 @@ export function SeasonWrappedScroll() {
     createSeasonPoster(s, zh).then(b => { if (active) setPoster(b); }).catch(() => {});
     return () => { active = false; };
   }, [s, zh]);
-  if (!s) return null;
+  const h = useMemo(() => s ? seasonHighlights(s.year, s.final_date, sessions, results, s.players[0]?.player_id) : null, [s, sessions, results]);
+  if (!s || !h) return null;
+  const byId = new Map(s.players.map(p => [p.player_id, p]));
   const champion = s.players[0];
   const streaks = awardLeaders(s.players, 'longest_streak');
   const attendance = awardLeaders(s.players, 'played');
+  const dark = h.darkHorse && byId.get(h.darkHorse.player_id);
+  const finalists = h.finalists.map(f => byId.get(f.player_id)).filter(Boolean) as typeof s.players;
+  const bestNight = h.bestNight && byId.get(h.bestNight.player_id);
   const finalSession = sessions.find(x => x.session_date === s.final_date);
-  const labels = zh ? ['年度积分冠军', '年度前五', '最长连冠', '出赛之星', '我们的这一年'] : ['Season points leader', 'The top five', 'Longest title streak', 'Attendance stars', 'Our year'];
+  const next = s.year + 1;
+  const turnouts = s.players.reduce((n, p) => n + p.played, 0);
   const share = async () => {
     const text = `${s.year} ${zh ? '羽球人年度回顾' : 'Yuqiuren Wrapped'}\n${s.matches} ${zh ? '场比赛' : 'matches'} · ${s.players.length} ${zh ? '位球员' : 'players'}\n${s.players.slice(0, 5).map((p, i) => `#${i + 1} ${p.name} · ${p.points} ${zh ? '积分' : 'pts'}`).join('\n')}\nhttps://www.yuqiuren.fun`;
     try {
@@ -65,37 +72,61 @@ export function SeasonWrappedScroll() {
       else { await navigator.clipboard.writeText(text); setMessage(zh ? '战报已复制，可贴到群聊。' : 'Recap copied. Paste it into your group chat.'); }
     } catch (e) { if ((e as DOMException).name !== 'AbortError') setMessage(zh ? '无法分享，请保存海报。' : 'Sharing unavailable. Save the poster instead.'); }
   };
-  const toRankings = () => document.getElementById('rankings-anchor')?.scrollIntoView({ behavior: 'smooth' });
-
-  return <div aria-label={`${s.year} Wrapped`} role="region">
-    <Chapter id="wrapped" tone={0} index={0} label={labels[0]}>{on => <>
+  const chapters: { tone: number; label: string; id?: string; render: (on: boolean) => ReactNode }[] = [
+    { tone: 5, id: 'wrapped', label: zh ? '年度回顾' : 'Wrapped', render: on => <>
+      <R d={1}><h1 className="wrap-headline">{zh ? <>羽球人<br />{s.year}<br />年度回忆</> : <>YUQIUREN<br />{s.year}<br />WRAPPED</>}</h1></R>
+      <R d={2}><div className="wrap-summary-grid"><div><strong><Num on={on} value={s.matches} /></strong><span>{zh ? '场比赛' : 'MATCHES'}</span></div><div><strong><Num on={on} value={turnouts} /></strong><span>{zh ? '人次出赛' : 'APPEARANCES'}</span></div></div></R>
+    </> },
+    { tone: 0, label: zh ? '年度积分冠军' : 'Season points leader', render: on => <>
       <R d={1}><h2 className="wrap-headline">{zh ? <>这一年，<br />站上巅峰。</> : <>A YEAR.<br />A CHAMPION.</>}</h2></R>
-      {champion && <>
-        <R d={2}><div className="wrap-champion"><Portrait player={champion} large /><div><Trophy className="mb-2" size={28} /><p className="wrap-player-name">{champion.name}</p></div></div></R>
-        <R d={3}><div className="wrap-metric"><Num on={on} value={champion.points} /><span>{zh ? '积分' : 'POINTS'}</span></div><p className="wrap-substat">{champion.titles} {zh ? '次夺冠' : 'titles won'} · {champion.played} {zh ? '场出赛' : 'matches played'}</p></R>
-      </>}
-    </>}</Chapter>
-    <Chapter tone={1} index={1} label={labels[1]}>{() => <>
+      {champion && <><R d={2}><div className="wrap-champion"><Portrait player={champion} large /><div><Trophy className="mb-2" size={28} /><p className="wrap-player-name">{champion.name}</p></div></div></R>
+      <R d={3}><div className="wrap-metric"><Num on={on} value={champion.points} /><span>{zh ? '积分' : 'POINTS'}</span></div><p className="wrap-substat">{champion.titles} {zh ? '次夺冠' : 'titles'} · {champion.played} {zh ? '场出赛' : 'played'}</p></R></>}
+    </> },
+    { tone: 1, label: zh ? '年度前五' : 'The top five', render: () => <>
       <R d={1}><h2 className="wrap-headline">{zh ? <>高手过招。<br />五强登场。</> : <>THE TOP<br />OF THE GAME.</>}</h2></R>
       <ol className="wrap-leaderboard">{s.players.slice(0, 5).map((p, i) => <R key={p.player_id} d={i + 2}><li><span className="wrap-position">{i + 1}</span><Portrait player={p} /><span className="min-w-0 flex-1 font-bold break-words">{p.name}</span><span className="wrap-row-points">{p.points}<small>{zh ? '积分' : 'PTS'}</small></span></li></R>)}</ol>
-    </>}</Chapter>
-    <Chapter tone={2} index={2} label={labels[2]}>{on => <>
+    </> },
+    ...(dark && h.darkHorse ? [{ tone: 6, label: zh ? '赛季黑马' : 'Dark horse', render: (on: boolean) => <>
+      <R d={1}><TrendingUp className="wrap-feature-icon" /><h2 className="wrap-headline">{zh ? <>下半季，<br />一路狂飙。</> : <>THE SECOND<br />HALF SURGE.</>}</h2></R>
+      <R d={2}><div className="wrap-champion"><Portrait player={dark} large /><p className="wrap-player-name">{dark.name}</p></div></R>
+      <R d={3}><div className="wrap-metric">+<Num on={on} value={h.darkHorse!.gain} /><span>{zh ? '积分' : 'POINTS'}</span></div><p className="wrap-substat">{zh ? '上半季' : 'First half'} {h.darkHorse!.first} → {zh ? '下半季' : 'second half'} {h.darkHorse!.second}</p></R>
+    </> }] : []),
+    { tone: 2, label: zh ? '最长连冠' : 'Longest title streak', render: on => <>
       <R d={1}><Flame className="wrap-feature-icon" /><h2 className="wrap-headline">{zh ? <>手感，<br />热到发烫。</> : <>TOO HOT<br />TO STOP.</>}</h2></R>
       <R d={2}><div className="wrap-metric"><Num on={on} value={streaks[0]?.longest_streak ?? 0} /><span>{zh ? '连冠' : 'IN A ROW'}</span></div></R>
       <R d={3}><div className="wrap-award-names">{streaks.map(p => <div key={p.player_id}><Portrait player={p} /><span>{p.name}</span></div>)}</div></R>
-    </>}</Chapter>
-    <Chapter tone={3} index={3} label={labels[3]}>{on => <>
-      <R d={1}><h2 className="wrap-headline">{zh ? <>球场上，<br />总有你。</> : <>ALWAYS<br />ON COURT.</>}</h2></R>
+    </> },
+    { tone: 3, label: zh ? '劳模全勤奖' : 'Iron man award', render: on => <>
+      <R d={1}><h2 className="wrap-headline">{zh ? <>风雨无阻，<br />场场都在。</> : <>RAIN OR SHINE.<br />ALWAYS HERE.</>}</h2></R>
       <R d={2}><div className="wrap-metric"><Num on={on} value={attendance[0]?.played ?? 0} /><span>/ {s.matches} {zh ? '场' : 'MATCHES'}</span></div></R>
       <R d={3}><div className="wrap-award-names">{attendance.map(p => <div key={p.player_id}><Portrait player={p} /><span>{p.name}</span></div>)}</div></R>
-    </>}</Chapter>
-    <Chapter tone={4} index={4} label={labels[4]}>{on => <>
-      <R d={1}><h2 className="wrap-headline">{zh ? <>这一年，<br />一起上场。</> : <>OUR COURT.<br />OUR YEAR.</>}</h2></R>
-      <R d={2}><div className="wrap-summary-grid"><div><strong><Num on={on} value={s.matches} /></strong><span>{zh ? '场比赛' : 'MATCHES'}</span></div><div><strong><Num on={on} value={s.players.length} /></strong><span>{zh ? '位球员' : 'PLAYERS'}</span></div></div></R>
-      <R d={3}>{finalSession && <div className="mt-6"><FinalPhotos sessionId={finalSession.id} zh={zh} /></div>}<p className="wrap-cutoff">{zh ? '收官' : 'THROUGH'} · {s.final_date}</p></R>
-      <R d={4}><div className="wrap-actions"><button type="button" onClick={share}><Share2 size={18} />{zh ? '分享战报' : 'Share recap'}</button><button type="button" disabled={!poster} onClick={async () => { if (!poster) return; try { await deliverSeasonPoster(poster, `yuqiuren-${s.year}-wrapped.png`); } catch { setMessage(zh ? '保存失败，请重试。' : 'Could not save. Please retry.'); } }}><Download size={18} />{zh ? '保存海报' : 'Save poster'}</button></div>
-      <p className="wrap-status" role="status">{message}</p>
-      <a href="#rankings-anchor" className="wrap-cta" onClick={e => { e.preventDefault(); toRankings(); }}>{zh ? '查看完整积分榜' : 'See full standings'}<ArrowDown size={18} aria-hidden /></a></R>
-    </>}</Chapter>
+    </> },
+    ...(finalists.length ? [{ tone: 7, label: zh ? '激战之王' : 'Final-day king', render: (on: boolean) => <>
+      <R d={1}><Swords className="wrap-feature-icon" /><h2 className="wrap-headline">{zh ? <>每一场决战，<br />都有他。</> : <>EVERY BIG<br />BATTLE.</>}</h2></R>
+      <R d={2}><div className="wrap-metric"><Num on={on} value={h.finalists[0].count} /><span>{zh ? '次冠亚军' : 'TOP-TWO FINISHES'}</span></div></R>
+      <R d={3}><div className="wrap-award-names">{finalists.map(p => <div key={p.player_id}><Portrait player={p} /><span>{p.name}</span></div>)}</div></R>
+    </> }] : []),
+    { tone: 1, label: zh ? '记录里程碑' : 'Season milestones', render: () => <>
+      <R d={1}><h2 className="wrap-headline">{zh ? <>写进<br />纪录簿。</> : <>FOR THE<br />RECORD BOOKS.</>}</h2></R>
+      <div className="wrap-milestones">
+        {h.biggestTurnout && <R d={2}><div><strong>{h.biggestTurnout.count}</strong><span>{zh ? '人同场，全年最热闹' : 'players, the busiest night'} · {h.biggestTurnout.date}</span></div></R>}
+        {bestNight && h.bestNight && <R d={3}><div><strong>{h.bestNight.points}</strong><span>{zh ? '分，单场最高' : 'points, best single night'} · {bestNight.name} · {h.bestNight.date}</span></div></R>}
+        <R d={4}><div><strong>{s.players.length}</strong><span>{zh ? '位球友一起走过这一季' : 'players shared this season'}</span></div></R>
+      </div>
+    </> },
+    { tone: 0, label: zh ? '收官之战' : 'The final match', render: () => <>
+      <R d={1}><h2 className="wrap-headline">{zh ? <>恭喜，<br />{s.year} 圆满收官！</> : <>CONGRATS.<br />{s.year} IS A WRAP!</>}</h2></R>
+      <R d={2}><p className="wrap-cutoff">{zh ? '最后一场' : 'FINAL MATCH'} · {s.final_date}</p>{finalSession && <div className="mt-4"><FinalPhotos sessionId={finalSession.id} zh={zh} stack /></div>}</R>
+      <R d={3}><div className="wrap-actions"><button type="button" onClick={share}><Share2 size={18} />{zh ? '分享战报' : 'Share recap'}</button><button type="button" disabled={!poster} onClick={async () => { if (!poster) return; try { await deliverSeasonPoster(poster, `yuqiuren-${s.year}-wrapped.png`); } catch { setMessage(zh ? '保存失败，请重试。' : 'Could not save. Please retry.'); } }}><Download size={18} />{zh ? '保存海报' : 'Save poster'}</button></div>
+      <p className="wrap-status" role="status">{message}</p></R>
+    </> },
+    { tone: 4, label: `${next}`, render: () => <>
+      <R d={1}><h2 className="wrap-headline">{zh ? <>{next}，<br />未完待续……</> : <>{next}.<br />TO BE CONTINUED…</>}</h2></R>
+      <R d={2}><p className="wrap-substat">{zh ? '球场见。' : 'See you on court.'}</p>
+      <Link to="/rankings" className="wrap-cta">{zh ? '查看完整积分榜' : 'See full standings'}<ArrowRight size={18} aria-hidden /></Link></R>
+    </> },
+  ];
+  return <div aria-label={`${s.year} Wrapped`} role="region">
+    {chapters.map((c, i) => <Chapter key={c.label + i} id={c.id} tone={c.tone} index={i} label={c.label}>{c.render}</Chapter>)}
   </div>;
 }
