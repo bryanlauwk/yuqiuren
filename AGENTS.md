@@ -7,4 +7,5 @@
 
 - Match photos use session_photos, with legacy photos copied once; public and admin galleries share useSessionPhotos. Why: batch uploads must never overwrite earlier photos.
 - Annual Wrapped statistics come from the security-invoker season_summaries view through the admin-selected year cutoff. Why: count all matching rows without changing scoring or combining years.
+- SeasonWrappedStory uses the existing Radix modal, isolated Wrapped palette, and season summaries; posters render locally from the same summary. Why: story styling never changes the landing theme or scoring and shares require no external uploads.
 - Admin session-photo storage SELECT policy must accompany deletion permissions. Why: storage cannot locate rows for deletion without SELECT.

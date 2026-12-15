@@ -28,6 +28,11 @@ export default {
         condensed: ['Anton', 'system-ui', 'sans-serif'],
       },
       colors: {
+        wrap: {
+          ink: 'hsl(var(--wrap-ink))', paper: 'hsl(var(--wrap-paper))',
+          lime: 'hsl(var(--wrap-lime))', red: 'hsl(var(--wrap-red))',
+          pink: 'hsl(var(--wrap-pink))', orange: 'hsl(var(--wrap-orange))',
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
