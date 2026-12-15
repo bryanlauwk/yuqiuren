@@ -169,3 +169,9 @@
   .cs-player-sheet { inset: 50% auto auto 50%; width: min(36rem, calc(100vw - 3rem)); height: min(80dvh, 48rem); transform: translate(-50%, -50%); border-radius: 1rem; animation: none; }
 }
 @media (prefers-reduced-motion: reduce) { .cs-player-sheet { animation: none; } }
+.cs-hero-wrap { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; margin-top: 0.9rem; padding: 0.4rem 1rem 0.4rem 0.45rem; border-radius: 999px; background: hsl(var(--wrap-lime)); color: hsl(222 47% 8%); font-weight: 900; letter-spacing: 0.08em; font-size: 0.85rem; text-shadow: none; box-shadow: 0 0 0 0 hsl(var(--wrap-lime) / 0.6); animation: cs-wrap-pulse 2.6s ease-out infinite; transition: transform .15s; }
+.cs-hero-wrap:hover { transform: translateY(-1px) scale(1.02); }
+.cs-hero-wrap:focus-visible { outline: 3px solid hsl(0 0% 100%); outline-offset: 2px; }
+.cs-hero-wrap-year { padding: 0.2rem 0.6rem; border-radius: 999px; background: hsl(222 47% 8%); color: hsl(var(--wrap-lime)); }
+@keyframes cs-wrap-pulse { 0% { box-shadow: 0 0 0 0 hsl(var(--wrap-lime) / 0.55); } 70%,100% { box-shadow: 0 0 0 12px hsl(var(--wrap-lime) / 0); } }
+@media (prefers-reduced-motion: reduce) { .cs-hero-wrap { animation: none; } }

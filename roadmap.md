@@ -1,4 +1,2 @@
 # Current work
-- [ ] Replace the annual recap dialog with a five-chapter Wrapped story.
-- [ ] Add bold story styling, accessible navigation, animation, and sharing.
-- [ ] Verify real season data, mobile/desktop navigation, and light-mode first landing.
+- [x] 2026 Wrapped story finished and opened from the homepage banner.

@@ -9,7 +9,6 @@ import { RankingPodium } from '@/components/RankingPodium';
 import { PlayerDetailsSheet } from '@/components/PlayerDetailsSheet';
 import type { PlayerRanking } from '@/types/ranking';
 import { getWinRate } from '@/lib/ranking-display';
-import { SeasonWrapped } from '@/components/SeasonWrapped';
 import { LatestSessionCard } from '@/components/LatestSessionCard';
 import { PhotoLightbox } from '@/components/PhotoLightbox';
 import { Input } from '@/components/ui/input';
@@ -96,7 +95,7 @@ export default function RankingPage() {
             </Tabs>
 
           </section>
-          <div className="space-y-4 min-w-0"><SeasonWrapped /><LatestSessionCard /></div>
+          <div className="space-y-4 min-w-0"><LatestSessionCard /></div>
         </div>
       </main>
       <Footer />
