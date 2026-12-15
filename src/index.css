@@ -362,7 +362,32 @@
 .wrap-scroll-section .wrap-summary-grid strong, .wrap-scroll-section .wrap-milestones strong { font-family: var(--wrap-font); font-weight: 800; letter-spacing: -.05em; line-height: .9; }
 .wrap-scroll-section .wrap-summary-grid strong { font-size: clamp(5rem, 22vw, 9rem); }
 .wrap-scroll-section .wrap-milestones strong { font-size: clamp(4rem, 18vw, 7rem); }
-.wrap-scroll-section .wrap-milestones span, .wrap-scroll-section .wrap-summary-grid span { font-size: clamp(1rem, 4vw, 1.35rem); font-weight: 900; }
+.wrap-scroll-section .wrap-milestones span { font-size: clamp(1rem, 4vw, 1.35rem); font-weight: 900; }
 .wrap-scroll-section .wrap-leaderboard li { font-size: clamp(1.1rem, 4.5vw, 1.5rem); }
 .wrap-scroll-section .wrap-award-names span { font-size: clamp(1.2rem, 5vw, 1.8rem); font-weight: 900; }
 .cs-wrap-banner { display: flex; align-items: center; justify-content: center; padding-block: 1rem; }
+
+/* Wrapped: chapter colours win over the base section, and stats read clearly */
+.wrap-scroll-section.wrap-tone-0, .wrap-scroll-section.wrap-tone-7 { --story-bg: var(--wrap-red); --story-fg: var(--wrap-paper); --story-pop: var(--wrap-lime); }
+.wrap-scroll-section.wrap-tone-1 { --story-bg: var(--wrap-ink); --story-fg: var(--wrap-paper); --story-pop: var(--wrap-lime); }
+.wrap-scroll-section.wrap-tone-2 { --story-bg: var(--wrap-orange); --story-fg: var(--wrap-ink); --story-pop: var(--wrap-red); }
+.wrap-scroll-section.wrap-tone-3 { --story-bg: var(--wrap-pink); --story-fg: var(--wrap-ink); --story-pop: var(--wrap-red); }
+.wrap-scroll-section.wrap-tone-4 { --story-bg: var(--wrap-lime); --story-fg: var(--wrap-ink); --story-pop: var(--wrap-red); }
+.wrap-scroll-section.wrap-tone-5 { --story-bg: var(--wrap-paper); --story-fg: var(--wrap-ink); --story-pop: var(--wrap-red); }
+.wrap-scroll-section.wrap-tone-6 { --story-bg: var(--wrap-ink); --story-fg: var(--wrap-paper); --story-pop: var(--wrap-orange); }
+.wrap-scroll-section .wrap-metric > span:first-child,
+.wrap-scroll-section .wrap-summary-grid strong,
+.wrap-scroll-section .wrap-milestones strong,
+.wrap-scroll-section .wrap-row-points { font-family: 'Anton', system-ui, sans-serif; font-weight: 400; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.wrap-scroll-section .wrap-metric > span:first-child { color: hsl(var(--story-pop)); }
+.wrap-scroll-section .wrap-summary-grid { grid-template-columns: 1fr; gap: .85rem; margin-top: 2rem; }
+.wrap-scroll-section .wrap-summary-grid > div { flex-direction: row; align-items: center; gap: 1rem; padding: .9rem 1.25rem; border-radius: 1.25rem; background: hsl(var(--story-fg)); color: hsl(var(--story-bg)); box-shadow: 6px 6px 0 hsl(var(--story-pop)); }
+.wrap-scroll-section .wrap-summary-grid > div:nth-child(2) { background: hsl(var(--story-pop)); color: hsl(var(--wrap-paper)); box-shadow: 6px 6px 0 hsl(var(--story-fg)); transform: rotate(-1.5deg); }
+.wrap-scroll-section .wrap-summary-grid strong { font-size: clamp(4.5rem, 20vw, 8rem); line-height: 1; }
+.wrap-scroll-section .wrap-summary-grid > div > span { font-size: clamp(1.3rem, 5.5vw, 2rem); font-weight: 900; }
+.wrap-scroll-section .wrap-milestones { gap: 1.25rem; }
+.wrap-scroll-section .wrap-milestones strong { font-size: clamp(4.5rem, 20vw, 8rem); line-height: 1; color: hsl(var(--story-pop)); }
+.wrap-scroll-section .wrap-milestones span { display: block; margin-top: .35rem; font-size: clamp(1.05rem, 4.5vw, 1.4rem); line-height: 1.35; }
+.wrap-scroll-section .wrap-row-points { font-size: clamp(2rem, 8vw, 2.75rem); }
+.wrap-scroll-section .wrap-leaderboard > .wrap-reveal:not(:first-child) li { background: hsl(var(--story-fg) / .12); color: hsl(var(--story-fg)); }
+.wrap-scroll-section .wrap-summary-grid strong span { font-size: inherit; font-weight: inherit; }
