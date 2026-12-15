@@ -64,7 +64,6 @@ export function SeasonWrappedScroll() {
   const bestNight = h.bestNight && byId.get(h.bestNight.player_id);
   const finalSession = sessions.find(x => x.session_date === s.final_date);
   const next = s.year + 1;
-  const turnouts = s.players.reduce((n, p) => n + p.played, 0);
   const share = async () => {
     const text = `${s.year} ${zh ? '羽球人年度回顾' : 'Yuqiuren Wrapped'}\n${s.matches} ${zh ? '场比赛' : 'matches'} · ${s.players.length} ${zh ? '位球员' : 'players'}\n${s.players.slice(0, 5).map((p, i) => `#${i + 1} ${p.name} · ${p.points} ${zh ? '积分' : 'pts'}`).join('\n')}\nhttps://www.yuqiuren.fun`;
     try {
@@ -75,7 +74,7 @@ export function SeasonWrappedScroll() {
   const chapters: { tone: number; label: string; id?: string; render: (on: boolean) => ReactNode }[] = [
     { tone: 5, id: 'wrapped', label: zh ? '年度回顾' : 'Wrapped', render: on => <>
       <R d={1}><h1 className="wrap-headline">{zh ? <>羽球人<br />{s.year}<br /><span className="wrap-hl">年度回忆</span></> : <>YUQIUREN<br />{s.year}<br />WRAPPED</>}</h1></R>
-      <R d={2}><div className="wrap-summary-grid"><div><strong><Num on={on} value={s.matches} /></strong><span>{zh ? '场比赛' : 'MATCHES'}</span></div><div><strong><Num on={on} value={turnouts} /></strong><span>{zh ? '人次出赛' : 'APPEARANCES'}</span></div></div></R>
+      <R d={2}><div className="wrap-summary-grid"><div><strong><Num on={on} value={s.matches} /></strong><span>{zh ? '场比赛' : 'MATCHES'}</span></div><div><strong><Num on={on} value={s.players.length} /></strong><span>{zh ? '位球友' : 'PLAYERS'}</span></div></div></R>
     </> },
     { tone: 0, label: zh ? '年度积分冠军' : 'Season points leader', render: on => <>
       <R d={1}><h2 className="wrap-headline">{zh ? <>这一年，<br />站上<span className="wrap-hl">巅峰</span></> : <>A YEAR.<br />A CHAMPION.</>}</h2></R>
