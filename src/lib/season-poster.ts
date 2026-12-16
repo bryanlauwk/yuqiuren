@@ -22,7 +22,7 @@ export async function createSeasonPoster(summary: SeasonSummary, zh: boolean): P
   text('羽球人 / YUQIUREN', 70, 90, 26, lime);
   text(String(summary.year), 65, 280, 172, paper, true);
   text('WRAPPED', 65, 425, 145, lime, true);
-  text(`${summary.matches} ${zh ? '场比赛' : 'MATCHES'}  /  ${summary.players.length} ${zh ? '位球员' : 'PLAYERS'}`, 70, 495, 30);
+  text(`${summary.matches} ${zh ? '场比赛' : 'MATCHES'}  /  ${summary.players.length} ${zh ? '位球友' : 'PLAYERS'}`, 70, 495, 30);
   summary.players.slice(0, 5).forEach((player, i) => {
     const y = 600 + i * 106;
     text(String(i + 1).padStart(2, '0'), 70, y, 44, lime, true, 80);

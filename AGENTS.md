@@ -8,4 +8,5 @@
 - Match photos use session_photos, with legacy photos copied once; public and admin galleries share useSessionPhotos. Why: batch uploads must never overwrite earlier photos.
 - Annual Wrapped statistics come from the security-invoker season_summaries view through the admin-selected year cutoff. Why: count all matching rows without changing scoring or combining years.
 - `/` is WrappedHome (SeasonWrappedScroll only, floating top bar); full standings live at `/rankings`. Extra chapters come from the pure `seasonHighlights` helper limited to the season year through its final match. Why: the yearly recap and the dense standings stay separate; story styling never changes scoring.
+- Wrapped chapters require stable, language-independent ids, and ChapterNavigator consumes the same chapter array as the sections. Why: conditional chapters keep directory targets, numbering and active state synchronized.
 - Admin session-photo storage SELECT policy must accompany deletion permissions. Why: storage cannot locate rows for deletion without SELECT.
