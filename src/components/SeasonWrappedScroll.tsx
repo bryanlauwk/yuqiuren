@@ -45,14 +45,17 @@ type ChapterNavItem = { id: string; label: string };
 function ChapterNavigator({ items, year, zh }: { items: ChapterNavItem[]; year: number; zh: boolean }) {
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
+  const jumpFrame = useRef(0);
+  const cancelJump = useRef<() => void>(() => {});
 
   useEffect(() => {
     let frame = 0;
     const update = () => {
       frame = 0;
       const marker = window.innerHeight * .45;
-      let current = 0;
-      items.forEach((item, index) => {
+      const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      let current = atBottom ? items.length - 1 : 0;
+      if (!atBottom) items.forEach((item, index) => {
         const section = document.getElementById(item.id);
         if (section && section.getBoundingClientRect().top <= marker) current = index;
       });
@@ -61,21 +64,62 @@ function ChapterNavigator({ items, year, zh }: { items: ChapterNavItem[]; year: 
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
     };
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(onScroll);
+    items.forEach(item => {
+      const section = document.getElementById(item.id);
+      if (section) observer?.observe(section);
+    });
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      observer?.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [items]);
 
+  useEffect(() => () => {
+    window.cancelAnimationFrame(jumpFrame.current);
+    cancelJump.current();
+  }, []);
+
   const jumpTo = (id: string) => {
+    cancelJump.current();
+    window.cancelAnimationFrame(jumpFrame.current);
     setOpen(false);
-    window.requestAnimationFrame(() => {
+    jumpFrame.current = window.requestAnimationFrame(() => {
+      const target = document.getElementById(id);
+      if (!target) return;
+      const isLast = items[items.length - 1].id === id;
+      const align = (behavior: ScrollBehavior) => target.scrollIntoView({ behavior, block: isLast ? 'end' : 'start' });
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      let ready = false;
+      const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+        if (ready) align('instant');
+      });
+      items.forEach(item => {
+        const section = document.getElementById(item.id);
+        if (section) observer?.observe(section);
+      });
+      const stop = () => {
+        observer?.disconnect();
+        window.removeEventListener('wheel', stop);
+        window.removeEventListener('touchstart', stop);
+        window.removeEventListener('pointerdown', stop);
+        window.removeEventListener('keydown', stop);
+        cancelJump.current = () => {};
+      };
+      window.addEventListener('wheel', stop, { passive: true });
+      window.addEventListener('touchstart', stop, { passive: true });
+      window.addEventListener('pointerdown', stop, { passive: true });
+      window.addEventListener('keydown', stop);
+      cancelJump.current = stop;
+      jumpFrame.current = window.requestAnimationFrame(() => {
+        ready = true;
+        align(reduceMotion ? 'auto' : 'smooth');
+      });
     });
   };
 
