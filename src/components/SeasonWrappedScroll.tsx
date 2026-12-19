@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowRight, ArrowUpRight, Download, Flame, List, Share2, Swords, TrendingUp, Trophy } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Download, Flame, List, Share2, Swords, TrendingUp, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -191,6 +191,7 @@ export function SeasonWrappedScroll() {
     { tone: 5, id: 'wrapped', label: zh ? '年度回顾' : 'Wrapped', render: on => <>
       <R d={1}><h1 className="wrap-headline">{zh ? <>羽球人<br />{s.year}<br /><span className="wrap-hl">年度回顾</span></> : <>YUQIUREN<br />{s.year}<br />WRAPPED</>}</h1></R>
       <R d={2}><div className="wrap-summary-grid"><div><strong><Num on={on} value={s.matches} /></strong><span>{zh ? '场比赛' : 'MATCHES'}</span></div><div><strong><Num on={on} value={s.players.length} /></strong><span>{zh ? '位球友' : 'PLAYERS'}</span></div></div></R>
+      <R d={3}><span className="wrap-scroll-cue" aria-hidden><ArrowDown size={22} /></span></R>
     </> },
     { tone: 0, id: 'season-champion', label: zh ? '年度总冠军' : 'Season champion', render: on => <>
       <R d={1}><h2 className="wrap-headline">{zh ? <>这一年，<br />站上<span className="wrap-hl">巅峰</span></> : <>A YEAR.<br />A CHAMPION.</>}</h2></R>
